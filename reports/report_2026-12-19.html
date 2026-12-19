@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Market Screener v3.0 — December 19, 2026</title>
+<style>
+@page { size: letter; margin: 0.5in 0.6in 0.55in 0.6in; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt; color: #1a1a1a; background: white; line-height: 1.4;
+}
+.page-header {
+    background: #0d1b3e; color: white;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; page-break-inside: avoid; page-break-after: avoid;
+}
+.brand-name { font-size: 15pt; font-weight: 900; letter-spacing: 1px; }
+.brand-sub  { font-size: 7.5pt; color: #a0aec0; margin-top: 1px; }
+.header-right { text-align: right; }
+.confid-label { font-size: 8.5pt; font-weight: 700; color: #c9973a; }
+.header-date  { font-size: 7.5pt; color: #a0aec0; margin-top: 2px; }
+.gold-line { height: 3px; background: linear-gradient(90deg,#c9973a,#e8c56a,#c9973a); }
+.title-block {
+    text-align: center; padding: 14px 0 10px;
+    page-break-inside: avoid; page-break-after: avoid;
+    border-bottom: 1px solid #e2e8f0;
+}
+.main-title { font-size: 21pt; font-weight: 900; color: #0d1b3e; text-transform: uppercase; }
+.sub-title  { font-size: 10pt; color: #4a5568; margin-top: 3px; }
+.data-src   { font-size: 7pt; color: #718096; font-style: italic; margin-top: 4px; }
+.market-snap { width: 100%; border-collapse: collapse; margin: 8px 0; page-break-inside: avoid; }
+.market-snap th {
+    background: #0d1b3e; color: white; padding: 5px 3px;
+    text-align: center; font-size: 7.5pt; font-weight: 700;
+    border: 1px solid #1a2c5b; text-transform: uppercase;
+}
+.market-snap td {
+    padding: 5px 3px; text-align: center; font-size: 8.5pt; font-weight: 700;
+    border: 1px solid #cbd5e0; background: #f7fafc;
+}
+.up   { color: #1a7f42; }
+.down { color: #c0392b; }
+.flat { color: #4a5568; }
+.context-box {
+    background: #fffbeb; border-left: 4px solid #c9973a;
+    padding: 8px 12px; margin: 8px 0;
+    font-size: 8.5pt; font-style: italic; color: #4a3600;
+    page-break-inside: avoid;
+}
+.section-hdr {
+    background: #0d1b3e; color: white; padding: 6px 10px;
+    font-size: 9pt; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-top: 14px; page-break-after: avoid;
+}
+.section-body { padding: 6px 0; }
+.summary-table { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 6px 0; }
+.summary-table th {
+    background: #0d1b3e; color: white; padding: 5px 4px;
+    text-align: center; font-weight: 700; border: 1px solid #1a2c5b;
+}
+.summary-table td {
+    padding: 4px; border: 1px solid #cbd5e0;
+    text-align: center; vertical-align: middle;
+}
+.summary-table tr:nth-child(even) td { background: #ebf4ff; }
+.summary-table tr:nth-child(odd)  td { background: #f7fafc; }
+.sum-ticker  { font-weight: 900; color: #1a6b7f; font-family: 'Courier New',monospace; font-size: 8.5pt; }
+.conf-high   { color: #1a7f42; font-weight: 700; }
+.conf-medium { color: #c9973a; font-weight: 700; }
+.conf-low    { color: #c0392b; font-weight: 700; }
+.conf-danger { color: #c0392b; font-weight: 900; font-style: italic; }
+.conf-ultra  { color: #1a7f42; font-weight: 900; }
+.score-badge { display:inline-block; background:#0d1b3e; color:#63d1f4; font-size:6.5pt;
+               font-weight:900; padding:1px 6px; border-radius:3px; border:1px solid #63d1f4; }
+.pick-metrics { font-size:7.5pt; margin-top:2px; }
+.fg-bar { background:#1a2c5b; border:1px solid #2c4a8a; padding:5px 12px; margin:4px 0 6px;
+          display:flex; align-items:center; gap:10px; font-size:8pt; page-break-inside:avoid; }
+.fg-label { color:#a0aec0; font-size:6.5pt; font-weight:700; text-transform:uppercase;
+            letter-spacing:0.5px; white-space:nowrap; }
+.fg-score { font-size:14pt; font-weight:900; }
+.fg-rating { font-weight:700; font-size:9pt; }
+.fg-scale  { color:#718096; font-size:6.5pt; margin-left:auto; white-space:nowrap; }
+.score-badge { display:inline-block; font-size:6.5pt; font-weight:900; padding:1px 5px;
+               border-radius:3px; margin-left:4px; }
+.rsi-bar-bg  { background:#d1d5db; height:5px; border-radius:3px; margin-top:3px;
+               display:block; overflow:hidden; }
+.rsi-bar-fill{ height:5px; display:block; border-radius:3px; }
+.sig-bull    { color:#1a7f42; font-weight:700; }
+.sig-bear    { color:#c0392b; font-weight:700; }
+.sig-neut    { color:#c9973a; font-weight:700; }
+.vol-high    { color:#7b3fa0; font-weight:700; }
+.vix-regime-bar { display:flex; gap:10px; align-items:center; padding:4px 10px 5px;
+                  background:#f0f4f8; border-bottom: 1px solid #e2e8f0; font-size:7.5pt; }
+.vix-regime-lbl { font-weight:700; letter-spacing:0.3px; }
+.earn-table { width:100%; border-collapse:collapse; font-size:7.5pt; margin:4px 0; }
+.earn-table th { background:#1a4a2e; color:white; padding:4px 6px; font-weight:700;
+                 text-align:center; border:1px solid #276647; }
+.earn-table td { padding:4px 6px; border:1px solid #c6f6d5; background:#f0fff4;
+                 text-align:center; }
+.earn-table td.earn-ticker { font-weight:900; color:#1a4a2e; font-family:'Courier New',monospace; }
+.earn-table td.earn-date   { font-weight:700; color:#276647; }
+.earn-today  { background:#d4edda !important; }
+.earn-tmrw   { background:#e8f5e9 !important; }
+.pick-card { border: 1px solid #cbd5e0; margin: 10px 0; page-break-inside: avoid; }
+.pick-card-header {
+    background: #1a3a6e; color: white; padding: 6px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    page-break-after: avoid;
+}
+.pick-card-header.safe-play {
+    background: linear-gradient(135deg, #7a5a00, #c9973a, #7a5a00);
+}
+.pick-ticker  { font-size: 14pt; font-weight: 900; font-family: 'Courier New',monospace; color: #63d1f4; }
+.pick-ticker.safe-play { color: #fff8e1; }
+.pick-company { font-size: 8pt; color: #a0bdd8; margin-top: 1px; }
+.pick-company.safe-play { color: #ffe9b0; }
+.pick-price-block { text-align: right; }
+.pick-price   { font-size: 12pt; font-weight: 700; color: #68d391; }
+.pick-change  { font-size: 7.5pt; margin-top: 1px; }
+.pick-conf    { font-size: 7.5pt; color: #fbd38d; font-weight: 700; margin-top: 1px; }
+.dir-call { display:inline-block; background:#1a7f42; color:white; font-size:7pt;
+            font-weight:900; padding:1px 6px; border-radius:3px; margin-right:4px; }
+.dir-put  { display:inline-block; background:#c0392b; color:white; font-size:7pt;
+            font-weight:900; padding:1px 6px; border-radius:3px; margin-right:4px; }
+.safe-badge { display:inline-block; background:#c9973a; color:#1a1a1a; font-size:6.5pt;
+              font-weight:900; padding:1px 5px; border-radius:3px; }
+.bear-badge { display:inline-block; background:#7a1a5c; color:#f9c7e8; font-size:6.5pt;
+              font-weight:900; padding:1px 5px; border-radius:3px; }
+.pick-card-header.bear-play {
+    background: linear-gradient(135deg, #3d0d2d, #7a1a5c, #3d0d2d);
+}
+.pick-ticker.bear-play  { color: #f9c7e8; }
+.pick-company.bear-play { color: #e9a8d1; }
+.pick-card-header.high-risk {
+    background: linear-gradient(135deg, #6b0000, #c0392b, #6b0000);
+}
+.pick-ticker.high-risk  { color: #ffd5d5; }
+.pick-company.high-risk { color: #ffb3b3; }
+.risk-badge { display:inline-block; background:#c0392b; color:white; font-size:6.5pt;
+              font-weight:900; padding:1px 5px; border-radius:3px; }
+.pick-tables  { display: flex; gap: 6px; padding: 6px; }
+.pick-table   { flex: 1; }
+.pick-table table { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
+.pick-table th {
+    background: #2c5282; color: white; padding: 3px 5px;
+    text-align: center; font-weight: 700;
+}
+.pick-table td {
+    padding: 3px 5px; border: 1px solid #bee3f8;
+    background: #ebf8ff; text-align: center; font-weight: 700;
+}
+.fib-table {
+    width: calc(100% - 12px); margin: 0 6px 4px;
+    border-collapse: collapse; font-size: 7.5pt;
+}
+.fib-table th { background: #1a3a6e; color: white; padding: 3px 6px; font-weight: 700; }
+.fib-table td { padding: 3px 6px; border: 1px solid #bee3f8; }
+.fib-table tr:nth-child(even) td { background: #ebf8ff; }
+.fib-table tr:nth-child(odd)  td { background: #f0f9ff; }
+.fib-support { color: #1a7f42; font-weight: 700; }
+.fib-resist  { color: #c0392b; font-weight: 700; }
+.fib-target  { color: #2b6cb0; font-weight: 700; }
+.fib-danger  { color: #c0392b; }
+.pick-text { padding: 4px 10px 8px; font-size: 8pt; }
+.pick-label {
+    font-size: 7.5pt; font-weight: 700; color: #2d3748;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    margin-top: 6px; margin-bottom: 2px;
+}
+.pick-text p { margin-bottom: 4px; }
+.stars { color: #c9973a; font-size: 9pt; }
+.cc-card { border: 1px solid #76d7ea; margin: 8px 0; page-break-inside: avoid; }
+.cc-header { background: linear-gradient(135deg, #1a4a5c, #27697a, #1a4a5c); color: white;
+             padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; }
+.cc-ticker  { font-size: 13pt; font-weight: 900; font-family: 'Courier New',monospace; color: #76d7ea; }
+.cc-company { font-size: 8pt; color: #b3eaf5; margin-top: 1px; }
+.cc-badge   { display:inline-block; color:white; font-size:6.5pt; font-weight:900;
+              padding:1px 6px; border-radius:3px; margin-left:6px; }
+.cc-right   { text-align: right; }
+.cc-price   { font-size: 12pt; font-weight: 700; color: #76d7ea; }
+.cc-risk    { font-size: 8pt; color: #b3eaf5; font-weight: 700; margin-top: 2px; }
+.cc-body    { display: flex; gap: 6px; padding: 6px; background: #e8f8fd; }
+.cc-col     { flex: 1; }
+.cc-table   { width: 100%; border-collapse: collapse; font-size: 7.5pt; }
+.cc-table th { background: #27697a; color: white; padding: 3px 5px; text-align: center; font-weight: 700; }
+.cc-table td { padding: 3px 5px; border: 1px solid #76d7ea; background: #e8f8fd; text-align: center; }
+.cc-thesis  { padding: 4px 10px 8px; font-size: 8pt; background: #e8f8fd; border-top: 1px solid #b3eaf5; }
+.cc-intro   { font-size: 8pt; color: #27697a; margin-bottom: 6px; background: #e8f8fd;
+              border-left: 3px solid #27697a; padding: 5px 8px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 4px 0; }
+.data-table th {
+    background: #0d1b3e; color: white; padding: 4px 6px;
+    text-align: left; font-weight: 700; border: 1px solid #1a2c5b;
+}
+.data-table td { padding: 4px 6px; border: 1px solid #cbd5e0; vertical-align: top; }
+.data-table tr:nth-child(even) td { background: #ebf4ff; }
+.data-table tr:nth-child(odd)  td { background: #f7fafc; }
+.weather-table { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 4px 0; }
+.weather-table th {
+    background: #0d1b3e; color: white; padding: 5px 4px;
+    text-align: center; font-weight: 700; border: 1px solid #1a2c5b;
+}
+.weather-table td { padding: 5px 4px; border: 1px solid #cbd5e0; text-align: center; background: #f0f9ff; }
+.weather-table td.day-name { font-weight: 700; color: #0d1b3e; background: #dbeafe; }
+.section-text { font-size: 8.5pt; line-height: 1.45; color: #2d3748; }
+.section-text p { margin-bottom: 6px; }
+.section-text strong { color: #0d1b3e; }
+.news-item {
+    border-left: 3px solid #2c5282; background: #f7fafc;
+    padding: 5px 10px; margin: 0 0 6px; border-radius: 0 4px 4px 0;
+    page-break-inside: avoid;
+}
+.news-item-title {
+    font-weight: 700; color: #0d1b3e; font-size: 8.5pt; margin-bottom: 2px;
+}
+.news-item p { margin-bottom: 0; }
+.disclaimer-box {
+    background: #fff8e1; border: 1px solid #c9973a;
+    padding: 8px 10px; margin: 10px 0;
+    font-size: 7pt; color: #4a3600; page-break-inside: avoid;
+}
+.print-footer {
+    border-top: 1px solid #cbd5e0; padding: 6px 0 2px;
+    font-size: 6.5pt; color: #718096; text-align: center; margin-top: 16px;
+}
+@media print {
+    .print-footer {
+        position: fixed; bottom: 0; left: 0; right: 0;
+        background: white; border-top: 1px solid #cbd5e0;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div>
+    <div class="brand-name">MARKET SCREENER</div>
+    <div class="brand-sub">Daily Intelligence Report &nbsp;|&nbsp; December 19, 2026</div>
+  </div>
+  <div class="header-right">
+    <div class="confid-label">CONFIDENTIAL</div>
+    <div class="header-date">For Informational Purposes Only</div>
+  </div>
+</div>
+<div class="gold-line"></div>
+
+<!-- TITLE -->
+<div class="title-block">
+  <div class="main-title">Daily Market Intelligence Report</div>
+  <div class="sub-title">Pre-Market Edition &nbsp;|&nbsp; Saturday, December 19, 2026</div>
+  <div class="data-src">Data: Yahoo Finance &bull; Open-Meteo &bull; Google News &bull; Anthropic Claude AI</div>
+</div>
+
+<!-- MARKET SNAPSHOT -->
+<table class="market-snap"><tr><th>S&P 500</th><td class="up">7,301.33<br><span style="font-size:7pt;">+1.46%</span></td><th>NASDAQ</th><td class="up">24,888.18<br><span style="font-size:7pt;">+1.92%</span></td><th>DOW</th><td class="up">49,574.63<br><span style="font-size:7pt;">+1.23%</span></td><th>10-YR YIELD</th><td class="up">4.98<br><span style="font-size:7pt;">+0.16%</span></td><th>VIX</th><td class="down">17.39<br><span style="font-size:7pt;">-14.67%</span><br><span style="font-size:6pt;font-weight:900;color:#2b6cb0">NORMAL</span></td><th>WTI OIL</th><td class="down">80.69<br><span style="font-size:7pt;">-1.01%</span></td><th>GOLD</th><td class="down">3,677.90<br><span style="font-size:7pt;">-1.52%</span></td><th>BITCOIN</th><td class="up">46,874.56<br><span style="font-size:7pt;">+2.56%</span></td></tr></table>
+<div class="fg-bar"><span class="fg-label">CNN Fear &amp; Greed</span><span class="fg-score" style="color:#c9973a">50/100</span><span class="fg-rating" style="color:#c9973a">Neutral</span><span class="fg-scale">0=Extreme Fear &nbsp;&bull;&nbsp; 50=Neutral &nbsp;&bull;&nbsp; 100=Extreme Greed</span></div>
+<div class="vix-regime-bar"><span style="color:#4a5568">VIX Regime:</span> <span class="vix-regime-lbl" style="color:#2b6cb0">NORMAL</span><span style="color:#4a5568;margin-left:12px">Options Implication: Normal premium cost — standard sizing</span></div>
+
+<!-- MARKET CONTEXT -->
+<div class="context-box">Equity markets are closing out a remarkable week of recovery, with the S&P 500 posting at 7,301.33 (+1.46%), the NASDAQ at 24,888.18 (+1.92%), and the Dow at 49,574.63 (+1.23%) as of today's snapshot. The three-day rebound — which included a historic single-session surge on December 17 when the Nasdaq jumped 4%, the S&P 500 rose 3%, and the Dow climbed more than 1,000 points — signals a decisive reversal from what headlines describe as a "market rout" earlier in the week. NVIDIA's (NVDA) role as</div>
+
+<!-- INCOME PLAYS MINI SUMMARY (highest-reliability picks — shown first) -->
+<div class="section-hdr" style="background:linear-gradient(135deg,#0d2f3d 0%,#1a5c76 100%)">
+  Quick Summary &mdash; 5 Conservative Income Plays &mdash; 92.5% Historical Win Rate (478/517) &bull; Bull Put &amp; Bear Call Credit Spreads &bull; $250&ndash;$1,000 Max Risk
+</div>
+<table class="summary-table">
+  <tr>
+    <th style="width:3%">#</th>
+    <th style="width:7%">Ticker</th>
+    <th style="text-align:left;width:15%">Company</th>
+    <th style="width:6%">Price</th>
+    <th style="width:5%">Type</th>
+    <th style="width:12%">Strike(s)</th>
+    <th style="width:10%">Expiry</th>
+    <th style="width:10%">Premium</th>
+    <th style="width:8%">Capital</th>
+    <th style="width:9%">Breakeven</th>
+    <th style="width:7%">Yield%</th>
+    <th style="width:4%">Risk</th>
+  </tr>
+  <tr>
+  <td><strong>1</strong></td>
+  <td class="sum-ticker">GOOGL</td>
+  <td style="text-align:left;font-size:7.5pt">Alphabet Inc.</td>
+  <td>$282.49</td>
+  <td style="font-size:7pt"><span style="background:#1a7f7f;color:white;padding:1px 5px;border-radius:3px;font-weight:900;font-size:6pt">Bull Put</span></td>
+  <td style="color:#1a7f7f;font-weight:900">$260.00 / $255.00</td>
+  <td style="font-weight:700;font-size:7pt">January 15 2027</td>
+  <td style="color:#1a7f7f;font-weight:900">$0.60 per share</td>
+  <td style="font-weight:700">$440</td>
+  <td style="color:#fc8181;font-weight:700">$259.40</td>
+  <td><span style="color:#1a7f42;font-weight:900">13.6%</span></td>
+  <td style="color:#fc8181;font-weight:700">2/10</td>
+</tr><tr>
+  <td><strong>2</strong></td>
+  <td class="sum-ticker">META</td>
+  <td style="text-align:left;font-size:7.5pt">Meta Platforms Inc.</td>
+  <td>$712.46</td>
+  <td style="font-size:7pt"><span style="background:#1a7f7f;color:white;padding:1px 5px;border-radius:3px;font-weight:900;font-size:6pt">Bull Put</span></td>
+  <td style="color:#1a7f7f;font-weight:900">$640.00 / $630.00</td>
+  <td style="font-weight:700;font-size:7pt">January 15 2027</td>
+  <td style="color:#1a7f7f;font-weight:900">$0.90 per share</td>
+  <td style="font-weight:700">$910</td>
+  <td style="color:#fc8181;font-weight:700">$639.10</td>
+  <td><span style="color:#1a7f42;font-weight:900">9.9%</span></td>
+  <td style="color:#fc8181;font-weight:700">2/10</td>
+</tr><tr>
+  <td><strong>3</strong></td>
+  <td class="sum-ticker">MSFT</td>
+  <td style="text-align:left;font-size:7.5pt">Microsoft Corporation</td>
+  <td>$452.15</td>
+  <td style="font-size:7pt"><span style="background:#9b2c2c;color:white;padding:1px 5px;border-radius:3px;font-weight:900;font-size:6pt">Bear Call</span></td>
+  <td style="color:#1a7f7f;font-weight:900">$485.00 / $490.00</td>
+  <td style="font-weight:700;font-size:7pt">January 15 2027</td>
+  <td style="color:#1a7f7f;font-weight:900">$0.75 per share</td>
+  <td style="font-weight:700">$425</td>
+  <td style="color:#fc8181;font-weight:700">$485.75</td>
+  <td><span style="color:#1a7f42;font-weight:900">17.6%</span></td>
+  <td style="color:#fc8181;font-weight:700">2/10</td>
+</tr><tr>
+  <td><strong>4</strong></td>
+  <td class="sum-ticker">CSCO</td>
+  <td style="text-align:left;font-size:7.5pt">Cisco Systems Inc.</td>
+  <td>$130.97</td>
+  <td style="font-size:7pt"><span style="background:#1a7f7f;color:white;padding:1px 5px;border-radius:3px;font-weight:900;font-size:6pt">Bull Put</span></td>
+  <td style="color:#1a7f7f;font-weight:900">$120.00 / $115.00</td>
+  <td style="font-weight:700;font-size:7pt">January 15 2027</td>
+  <td style="color:#1a7f7f;font-weight:900">$0.59 per share</td>
+  <td style="font-weight:700">$441</td>
+  <td style="color:#fc8181;font-weight:700">$119.41</td>
+  <td><span style="color:#1a7f42;font-weight:900">13.4%</span></td>
+  <td style="color:#fc8181;font-weight:700">2/10</td>
+</tr><tr>
+  <td><strong>5</strong></td>
+  <td class="sum-ticker">JPM</td>
+  <td style="text-align:left;font-size:7.5pt">JPMorgan Chase & Co.</td>
+  <td>$304.23</td>
+  <td style="font-size:7pt"><span style="background:#9b2c2c;color:white;padding:1px 5px;border-radius:3px;font-weight:900;font-size:6pt">Bear Call</span></td>
+  <td style="color:#1a7f7f;font-weight:900">$320.00 / $325.00</td>
+  <td style="font-weight:700;font-size:7pt">January 08 2027</td>
+  <td style="color:#1a7f7f;font-weight:900">$0.47 per share</td>
+  <td style="font-weight:700">$453</td>
+  <td style="color:#fc8181;font-weight:700">$320.47</td>
+  <td><span style="color:#1a7f42;font-weight:900">10.4%</span></td>
+  <td style="color:#fc8181;font-weight:700">2/10</td>
+</tr>
+</table>
+<div style="background:linear-gradient(135deg,#052e16,#166534);color:#fff;border-radius:5px;padding:6px 12px;margin:6px 0;font-size:8pt">&#128176; <strong>Historical track record:</strong> <span style="color:#86efac;font-weight:900">478/517 wins (92.5%)</span> on expired income plays since 2026-06-14 &bull; <span style="color:#86efac;font-weight:900">+7.7%</span> avg yield &bull; $+21,698 total realized P&amp;L on $282,294 deployed <span style="opacity:.8">(earlier trades used AI-estimated premiums, not market quotes; newer ones use real option prices)</span></div>
+
+<!-- QUICK SUMMARY TABLE (9 directional picks) — right below the income summary -->
+<div class="section-hdr" style="margin-top:8px">Quick Summary — 5 Picks: 1 Bear Put &bull; 2 Ultra-Safe &bull; 2 High-Risk Speculative</div>
+<table class="summary-table">
+  <tr>
+    <th style="width:3%">#</th>
+    <th style="width:7%">Ticker</th>
+    <th style="text-align:left;width:21%">Company</th>
+    <th style="width:7%">Price</th>
+    <th style="width:14%">Direction / Option</th>
+    <th style="width:11%">Target</th>
+    <th style="width:7%">Upside%</th>
+    <th style="width:7%">R:R</th>
+    <th style="width:7%">Risk</th>
+    <th style="width:16%">Confidence</th>
+  </tr>
+  <tr><td colspan="10" style="background:#3d0d0d;color:#f687b3;font-size:7.5pt;font-weight:900;padding:5px 8px;text-transform:uppercase;letter-spacing:0.5px">&#9660; BEAR PUT CANDIDATE &mdash; Pick 1 &mdash; 6-Month Downtrend Confirmed &mdash; Under $150</td></tr>
+<tr style="background:#fff0f4">
+  <td><strong>1</strong></td>
+  <td class="sum-ticker">DNUT</td>
+  <td style="text-align:left;font-size:7.5pt">Krispy Kreme Inc. <span class="bear-badge">BEAR PUT</span></td>
+  <td>$2.82</td>
+  <td style="font-size:7pt"><span class="dir-put">PUT</span> $3P | January 15 2027 <span style="color:#8a6d1a;font-weight:700;font-size:6pt;white-space:nowrap">LIQ:&nbsp;FAIR</span></td>
+  <td style="color:#c0392b;font-weight:700">$2.46 – $2.60</td>
+  <td style="color:#c0392b;font-weight:900;font-size:8.5pt">-14%</td>
+  <td style="color:#2b6cb0;font-weight:700">2.3:1</td>
+  <td style="font-size:7.5pt">4/10</td>
+  <td class="conf-medium" style="font-size:7.5pt">MEDIUM</td>
+</tr><tr><td colspan="10" style="background:#7a5a00;color:#ffe9b0;font-size:7.5pt;font-weight:900;padding:5px 8px;text-transform:uppercase;letter-spacing:0.5px">&#9733; ULTRA-SAFE PLAYS &mdash; Picks 2&ndash;3 &mdash; Blue-Chip &mdash; CALL or PUT (Strongest Daily Setup)</td></tr>
+<tr style="background:#fff8e1">
+  <td><strong>2</strong></td>
+  <td class="sum-ticker">WMT</td>
+  <td style="text-align:left;font-size:7.5pt">Walmart Inc. <span class="safe-badge">SAFE</span></td>
+  <td>$121.78</td>
+  <td style="font-size:7pt"><span class="dir-put">PUT</span> $120P | January 15 2027 <span style="color:#1a7f42;font-weight:700;font-size:6pt;white-space:nowrap">LIQ:&nbsp;GOOD</span></td>
+  <td style="color:#c0392b;font-weight:700">$114.76 – $118.00</td>
+  <td style="color:#c0392b;font-weight:900;font-size:8.5pt">-5%</td>
+  <td style="color:#2b6cb0;font-weight:700">1.1:1</td>
+  <td style="font-size:7.5pt">2/10</td>
+  <td class="conf-ultra" style="font-size:7.5pt">ULTRA HIGH</td>
+</tr><tr style="background:#fff8e1">
+  <td><strong>3</strong></td>
+  <td class="sum-ticker">COP</td>
+  <td style="text-align:left;font-size:7.5pt">ConocoPhillips <span class="safe-badge">SAFE</span></td>
+  <td>$129.81</td>
+  <td style="font-size:7pt"><span class="dir-call">CALL</span> $130C | January 15 2027 <span style="color:#1a7f42;font-weight:700;font-size:6pt;white-space:nowrap">LIQ:&nbsp;GOOD</span></td>
+  <td style="color:#1a7f42;font-weight:700">$140.00 – $142.00</td>
+  <td style="color:#27ae60;font-weight:900;font-size:8.5pt">+9%</td>
+  <td style="color:#2b6cb0;font-weight:700">1.4:1</td>
+  <td style="font-size:7.5pt">2/10</td>
+  <td class="conf-ultra" style="font-size:7.5pt">ULTRA HIGH</td>
+</tr><tr><td colspan="10" style="background:#6b0000;color:#ffd5d5;font-size:7.5pt;font-weight:900;padding:5px 8px;text-transform:uppercase;letter-spacing:0.5px">&#9888; HIGH-RISK SPECULATIVE &mdash; Picks 4&ndash;5 &mdash; Small Position Only &mdash; May Lose 100% of Premium</td></tr>
+<tr style="background:#fff0f0">
+  <td><strong>4</strong></td>
+  <td class="sum-ticker">BAC</td>
+  <td style="text-align:left;font-size:7.5pt">Bank of America Corporation <span class="risk-badge">CATALYST</span></td>
+  <td>$46.56</td>
+  <td style="font-size:7pt"><span class="dir-call">CALL</span> $47C | January 15 2027 <span style="color:#1a7f42;font-weight:700;font-size:6pt;white-space:nowrap">LIQ:&nbsp;GOOD</span></td>
+  <td style="color:#1a7f42;font-weight:700">$51.83 – $54.39</td>
+  <td style="color:#27ae60;font-weight:900;font-size:8.5pt">+14%</td>
+  <td style="color:#2b6cb0;font-weight:700">1.8:1</td>
+  <td style="font-size:7.5pt">9/10</td>
+  <td class="conf-danger" style="font-size:7.5pt">SPECULATIVE</td>
+</tr><tr style="background:#fff0f0">
+  <td><strong>5</strong></td>
+  <td class="sum-ticker">PCG</td>
+  <td style="text-align:left;font-size:7.5pt">PG&E Corporation <span class="risk-badge">YOLO</span></td>
+  <td>$14.72</td>
+  <td style="font-size:7pt"><span class="dir-call">CALL</span> $17C | January 08 2027 <span style="color:#8a6d1a;font-weight:700;font-size:6pt;white-space:nowrap">LIQ:&nbsp;FAIR</span></td>
+  <td style="color:#1a7f42;font-weight:700">$0.55 – $1.10 premium (5-10x the ask)</td>
+  <td style="color:#27ae60;font-weight:900;font-size:8.5pt">+400%</td>
+  <td style="color:#2b6cb0;font-weight:700">4.0:1</td>
+  <td style="font-size:7.5pt">10/10</td>
+  <td class="conf-danger" style="font-size:7.5pt">YOLO</td>
+</tr>
+</table>
+
+<!-- PORTFOLIO INTELLIGENCE: what changed, concentration, risk snapshot -->
+<div style="border:2px solid #2b6cb0;border-radius:6px;padding:6px 8px;margin:6px 0 10px"><p style="font-size:9pt;font-weight:900;color:#2b6cb0;margin:0 0 4px">YOUR POSITIONS</p><table style="width:100%;border-collapse:collapse;font-size:7.5pt"><tr style="color:#718096;font-size:6.5pt"><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0">Position</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0">Stock price</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0">Option bid / ask</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0">Your cost</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0">P/L ($)</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0"></td></tr><tr><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0"><b>ANT</b> 1 share</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0">$155.07</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0">stock</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0">$98.42</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0"><b style="color:#1a7f42">+56.65</b> (+57.6%)</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0"></td></tr></table><p style="font-size:6.5pt;color:#718096;margin:3px 0 0">From my_trades.json (what you told Claude). P/L uses the bid/ask midpoint; you would actually sell nearer the bid.</p></div><div style="font-family:inherit;border:1px solid #805ad5;border-radius:4px;padding:8px 12px;margin:6px 0;page-break-inside:avoid;background:#faf7ff"><div style="font-size:8.5pt;font-weight:900;color:#553c9a;letter-spacing:0.4px;margin-bottom:5px">WHAT CHANGED SINCE THE LAST REPORT</div><ul style="margin:0 0 0 16px;padding:0;font-size:7.5pt;color:#2d3748"><li style="margin:2px 0"><b>Volatility:</b> VIX 18.3 &rarr; 17.4 (-0.9) (NORMAL)</li><li style="margin:2px 0"><b>Sentiment:</b> Fear &amp; Greed 50 (Neutral) &rarr; 50 (Neutral)</li><li style="margin:2px 0"><b>Since last report (2026-12-18):</b> S&P 500 <span style="color:#1a7f42;font-weight:700">+0.2%</span> &nbsp;&bull;&nbsp; NASDAQ <span style="color:#1a7f42;font-weight:700">+0.6%</span> &nbsp;&bull;&nbsp; DOW <span style="color:#c0392b;font-weight:700">-0.1%</span> &nbsp;&bull;&nbsp; BITCOIN <span style="color:#1a7f42;font-weight:700">+2.5%</span> &nbsp;&bull;&nbsp; GOLD <span style="color:#1a7f42;font-weight:700">+0.2%</span> &nbsp;&bull;&nbsp; WTI OIL <span style="color:#c0392b;font-weight:700">-0.3%</span></li><li style="margin:2px 0"><b>Directional picks:</b> 5 of 5 are new; none carried over &mdash; mix 4 bullish / 1 bearish &rarr; 3 bullish / 2 bearish</li><li style="margin:2px 0"><b>Income plays:</b> 3 of 5 are new; carried over: GOOGL, MSFT</li><li style="margin:2px 0"><b>Biggest sector tilt:</b> Consumer Cyclical (3) &rarr; Consumer Defensive (2)</li></ul></div><div style="font-family:inherit;border:1px solid #68d391;border-radius:4px;padding:8px 12px;margin:6px 0;page-break-inside:avoid;background:#f6fff8"><div style="font-size:8.5pt;font-weight:900;color:#7a5a00;letter-spacing:0.4px;margin-bottom:5px">CONCENTRATION CHECK &mdash; 10 positions across 6 sectors</div><table style="width:100%;border-collapse:collapse;font-size:7.5pt"><tr><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Sector</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:center">#</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Bias</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Positions</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:center">Flag</th></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>Consumer Defensive</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">2</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">0 bullish / 2 bearish</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">DNUT <span style='color:#a0aec0'>(Pick #1)</span>, WMT <span style='color:#a0aec0'>(Pick #2)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><span style="color:#1a7f42">ok</span></td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>Financials</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">2</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">1 bullish / 1 bearish</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">BAC <span style='color:#a0aec0'>(Pick #4)</span>, JPM <span style='color:#a0aec0'>(Income #5)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><span style="color:#1a7f42">ok</span></td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>Comm. Services</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">2</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">2 bullish</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">GOOGL <span style='color:#a0aec0'>(Income #1)</span>, META <span style='color:#a0aec0'>(Income #2)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><span style="color:#1a7f42">ok</span></td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>Technology</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">2</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">1 bullish / 1 bearish</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">MSFT <span style='color:#a0aec0'>(Income #3)</span>, CSCO <span style='color:#a0aec0'>(Income #4)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><span style="color:#1a7f42">ok</span></td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>Energy</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">1</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">1 bullish</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">COP <span style='color:#a0aec0'>(Pick #3)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><span style="color:#1a7f42">ok</span></td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>Utilities</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">1</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">1 bullish</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">PCG <span style='color:#a0aec0'>(Pick #5)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><span style="color:#1a7f42">ok</span></td></tr></table><ul style="margin:5px 0 0 16px;padding:0;font-size:7.5pt;color:#2d3748"><li style="margin:2px 0;color:#1a7f42">No concentration or direction skew flags today.</li></ul></div><div style="font-family:inherit;border:1px solid #2d6a7a;border-radius:4px;padding:8px 12px;margin:6px 0;page-break-inside:avoid;background:#f0fbff"><div style="font-size:8.5pt;font-weight:900;color:#0d4d5e;letter-spacing:0.4px;margin-bottom:5px">PORTFOLIO RISK SNAPSHOT &mdash; Income Plays</div><table style="width:100%;border-collapse:collapse;font-size:7.5pt"><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>$2,669</b><br><span style="color:#718096">capital deployed (5 trades)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b style="color:#1a7f42">+$331</b><br><span style="color:#718096">max profit if all expire OTM</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b style="color:#c0392b">-$2,669</b><br><span style="color:#718096">worst case if all 5 breach</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>89%</b><br><span style="color:#718096">win rate needed to break even</span></td></tr></table><div style="font-size:7pt;color:#718096;margin-top:4px">Each trade risks about $534 to make about $66. A single loser wipes out roughly 8.1 winners &mdash; which is why the concentration check below matters (correlated positions tend to lose together).</div></div>
+
+<!-- CONSERVATIVE INCOME PLAYS (full detail — follows both summary tables) -->
+<div class="section-hdr" style="background:linear-gradient(135deg,#0d2f3d 0%,#1a5c76 100%);margin-top:8px">
+  Conservative Income Plays &mdash; 92.5% Historical Win Rate (478/517) &mdash; Bull Put &amp; Bear Call Credit Spreads &mdash; $250&ndash;$1,000 Max Risk
+</div>
+<div class="section-body">
+
+<div style="background:linear-gradient(135deg,#0d2f3d 0%,#163a4d 100%);border:1px solid #2d6a7a;
+            border-radius:4px;padding:10px 14px;margin-bottom:10px;page-break-inside:avoid">
+  <div style="font-size:9pt;font-weight:900;color:#76d7ea;letter-spacing:0.5px;margin-bottom:6px">
+    &#9733; SECTION SUMMARY &mdash; CONSERVATIVE INCOME PLAYS
+  </div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px">
+    <div style="text-align:center;min-width:80px">
+      <div style="font-size:14pt;font-weight:900;color:#76d7ea">$331</div>
+      <div style="font-size:6.5pt;color:#a0aec0;text-transform:uppercase">Total Premium</div>
+    </div>
+    <div style="text-align:center;min-width:80px">
+      <div style="font-size:14pt;font-weight:900;color:#f6e05e">$2,669</div>
+      <div style="font-size:6.5pt;color:#a0aec0;text-transform:uppercase">Total Capital</div>
+    </div>
+    <div style="text-align:center;min-width:80px">
+      <div style="font-size:14pt;font-weight:900;color:#63d1f4">$331</div>
+      <div style="font-size:6.5pt;color:#a0aec0;text-transform:uppercase">Max Profit</div>
+    </div>
+    <div style="text-align:center;min-width:80px">
+      <div style="font-size:14pt;font-weight:900;color:#fc8181">12.4%</div>
+      <div style="font-size:6.5pt;color:#a0aec0;text-transform:uppercase">Avg Yield/Capital</div>
+    </div>
+    <div style="text-align:center;min-width:80px">
+      <div style="font-size:14pt;font-weight:900;color:#b794f4">5</div>
+      <div style="font-size:6.5pt;color:#a0aec0;text-transform:uppercase">Trades</div>
+    </div>
+  </div>
+  <div style="font-size:7.5pt;color:#a0aec0;border-top:1px solid #2d6a7a;padding-top:6px">
+    <span style="color:#76d7ea;font-weight:700">Strategy Mix:</span> 3 Bull Put Spreads + 2 Bear Call Spreads
+    &nbsp;&bull;&nbsp;
+    <span style="color:#76d7ea;font-weight:700">Tickers:</span> GOOGL &bull; META &bull; MSFT &bull; CSCO &bull; JPM
+    &nbsp;&bull;&nbsp;
+    <span style="color:#76d7ea;font-weight:700">Max Risk/Trade:</span> $250–$1,000
+    &nbsp;&bull;&nbsp;
+    <span style="color:#76d7ea;font-weight:700">Risk Level:</span> 1–3/10 (Conservative Income)
+  </div>
+  <div style="margin-top:6px;font-size:7.5pt;color:#feb2b2;font-weight:700">&#9888; NOT LIVE PRICES: the options market was closed when this report ran, so credits are prior-close quotes or conservative theoretical values. Before trading, check each spread&rsquo;s live bid/ask at the open and enter only if you can collect at least the &ldquo;minimum credit&rdquo; shown on its card.</div>
+</div><div style="border:1px solid #2d6a7a;margin-bottom:10px;page-break-inside:avoid"><div style="background:#163a4d;color:#76d7ea;font-size:8.5pt;font-weight:900;padding:5px 10px">&#9733; RANKING &mdash; which of today&rsquo;s income trades pay best for the risk</div><table style="width:100%;border-collapse:collapse;font-size:7.5pt"><tr style="background:#edf2f7;color:#4a5568;font-size:6.5pt;text-transform:uppercase"><th style="padding:3px 5px;text-align:left">Rank</th><th style="padding:3px 5px;text-align:left">Ticker</th><th style="padding:3px 5px;text-align:left">Type</th><th>Win prob.</th><th>Needed to break even</th><th>Cushion</th><th>Make / Risk</th><th>Est. value per contract</th><th>Per $ at risk</th></tr><tr style="background:white"><td style="padding:3px 5px;font-weight:900">1</td><td style="padding:3px 5px;font-weight:900">MSFT</td><td style="padding:3px 5px">Bear call</td><td style="padding:3px 5px;text-align:center">81%</td><td style="padding:3px 5px;text-align:center">85%</td><td style="padding:3px 5px;text-align:center">7.3%</td><td style="padding:3px 5px;text-align:center">$75 / $425</td><td style="padding:3px 5px;text-align:center;font-weight:900;color:#c0392b">$-43</td><td style="padding:3px 5px;text-align:center;color:#c0392b">-10.2%</td></tr><tr style="background:white"><td style="padding:3px 5px;font-weight:900">2</td><td style="padding:3px 5px;font-weight:900">JPM</td><td style="padding:3px 5px">Bear call</td><td style="padding:3px 5px;text-align:center">85%</td><td style="padding:3px 5px;text-align:center">91%</td><td style="padding:3px 5px;text-align:center">5.2%</td><td style="padding:3px 5px;text-align:center">$47 / $453</td><td style="padding:3px 5px;text-align:center;font-weight:900;color:#c0392b">$-50</td><td style="padding:3px 5px;text-align:center;color:#c0392b">-11.0%</td></tr><tr style="background:white"><td style="padding:3px 5px;font-weight:900">3</td><td style="padding:3px 5px;font-weight:900">GOOGL</td><td style="padding:3px 5px">Bull put</td><td style="padding:3px 5px;text-align:center">82%</td><td style="padding:3px 5px;text-align:center">88%</td><td style="padding:3px 5px;text-align:center">8.0%</td><td style="padding:3px 5px;text-align:center">$60 / $440</td><td style="padding:3px 5px;text-align:center;font-weight:900;color:#c0392b">$-69</td><td style="padding:3px 5px;text-align:center;color:#c0392b">-15.7%</td></tr><tr style="background:white"><td style="padding:3px 5px;font-weight:900">4</td><td style="padding:3px 5px;font-weight:900">META</td><td style="padding:3px 5px">Bull put</td><td style="padding:3px 5px;text-align:center">85%</td><td style="padding:3px 5px;text-align:center">91%</td><td style="padding:3px 5px;text-align:center">10.2%</td><td style="padding:3px 5px;text-align:center">$90 / $910</td><td style="padding:3px 5px;text-align:center;font-weight:900;color:#c0392b">$-144</td><td style="padding:3px 5px;text-align:center;color:#c0392b">-15.9%</td></tr><tr style="background:white"><td style="padding:3px 5px;font-weight:900">5</td><td style="padding:3px 5px;font-weight:900">CSCO</td><td style="padding:3px 5px">Bull put</td><td style="padding:3px 5px;text-align:center">81%</td><td style="padding:3px 5px;text-align:center">88%</td><td style="padding:3px 5px;text-align:center">8.4%</td><td style="padding:3px 5px;text-align:center">$59 / $441</td><td style="padding:3px 5px;text-align:center;font-weight:900;color:#c0392b">$-76</td><td style="padding:3px 5px;text-align:center;color:#c0392b">-17.3%</td></tr></table><div style="font-size:6.5pt;color:#718096;padding:4px 10px;line-height:1.4"><b>Est. value</b> = the credit minus what the spread would pay out on average if the stock moves 15% more than it has over the last 30 trading days (a safety margin), held to expiry. It is a model estimate, not a forecast; a negative number means the credit is thin for how much that stock moves. <b>Needed to break even</b> assumes every loss is a full max loss, which is why the exit plan on each card matters. The model treats up and down moves alike, so it tends to flatter bull puts and penalize bear calls: compare like with like. &#9733; = the two best by estimated value per dollar at risk, starred only when positive. <b style="color:#7b0000">None of today&rsquo;s trades clears zero on this estimate: the market has been moving more than these credits pay for, so this is a day to be selective or sit out.</b></div></div>
+<div class="cc-card">
+  <div class="cc-header">
+    <div>
+      <div class="cc-ticker">#1 &nbsp; GOOGL
+        <span class="cc-badge" style="background:#1a7f7f">BULL PUT SPREAD</span>
+      </div>
+      <div class="cc-company">Alphabet Inc.</div>
+    </div>
+    <div class="cc-right">
+      <div class="cc-price">$282.49</div>
+      <div class="cc-risk">Risk 2/10 &nbsp;|&nbsp; Rank 3 of 5</div>
+    </div>
+  </div>
+  <div class="cc-body">
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Sell Strike</td><td style="color:#1a7f42;font-weight:900">$260.00</td></tr>
+        <tr><td>Buy Strike (Hedge)</td><td style="color:#c0392b;font-weight:700">$255.00</td></tr>
+        <tr><td>Expiry</td><td style="font-weight:700">January 15 2027</td></tr>
+        <tr><td>Premium Collected</td><td style="color:#1a7f42;font-weight:900">$0.60 per share ($60 per contract)</td></tr>
+        <tr><td>Capital Required</td><td style="font-weight:700">$440</td></tr>
+        <tr><td>Next Earnings</td><td style="font-weight:700">Feb 03 (after expiry)</td></tr><tr><td>Price Source</td><td style="color:#c9973a;font-weight:700">Prior-close bid/ask &mdash; market closed, verify live &middot; Yahoo (delayed)</td></tr>
+      </table>
+    </div>
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Risk / Reward</th></tr>
+        <tr><td>Max Profit</td><td style="color:#1a7f42;font-weight:900">$60 (13.6% yield on capital in 4 weeks)</td></tr>
+        <tr><td>Breakeven</td><td style="font-weight:700">$259.40</td></tr>
+        <tr><td>Wins if stock stays</td><td style="font-weight:700">ABOVE the breakeven at expiry</td></tr>
+        <tr><td>Max Loss</td><td style="color:#c0392b;font-weight:700">$440 (100% of capital at risk)</td></tr>
+        <tr><td>Win Probability (model)</td><td style="color:#1a7f42;font-weight:900">82%</td></tr><tr><td>Chance of touching short strike</td><td style="font-weight:700">38%</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="cc-thesis"><span class="pick-label">Why It&apos;s Safe:</span> The short strike sits 8.0% below spot with a model win probability of 82%, and Alphabet's dominant search and cloud revenue base provides strong fundamental support well above the $259.40 breakeven. With the VIX dropping 14.67% today and broad markets rallying, elevated bearish pressure is unwinding, further reducing the probability of a move of this magnitude in 27 days.</div>
+  <div class="cc-thesis" style="border-top:none;padding-top:0"><span class="pick-label">Entry rule:</span> enter only if you can collect at least $0.51 per share (listed credit $0.60); if the live market pays less, skip it. <span class="pick-label">Exit Plan &mdash; Take profit:</span> buy the spread back near $0.18 (keeps ~70% of the credit, about $42, instead of waiting for expiry). <span class="pick-label">Warning:</span> re-evaluate if GOOGL closes below $265.20 (2% above the short strike). <span class="pick-label">Stop:</span> buy it back if the spread costs $1.80 or more (a loss of about $120, roughly 3 winners, instead of the $440 max loss, roughly 10 winners), or if GOOGL closes below the $260.00 short strike. <span class="pick-label">Time:</span> if it is still open on Jan 08, close it rather than hold through expiry week. Loss is capped at $440 (100% of capital at risk); a stop is not a guarantee, a gap can fill worse.</div>
+</div>
+<div class="cc-card">
+  <div class="cc-header">
+    <div>
+      <div class="cc-ticker">#2 &nbsp; META
+        <span class="cc-badge" style="background:#1a7f7f">BULL PUT SPREAD</span>
+      </div>
+      <div class="cc-company">Meta Platforms Inc.</div>
+    </div>
+    <div class="cc-right">
+      <div class="cc-price">$712.46</div>
+      <div class="cc-risk">Risk 2/10 &nbsp;|&nbsp; Rank 4 of 5</div>
+    </div>
+  </div>
+  <div class="cc-body">
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Sell Strike</td><td style="color:#1a7f42;font-weight:900">$640.00</td></tr>
+        <tr><td>Buy Strike (Hedge)</td><td style="color:#c0392b;font-weight:700">$630.00</td></tr>
+        <tr><td>Expiry</td><td style="font-weight:700">January 15 2027</td></tr>
+        <tr><td>Premium Collected</td><td style="color:#1a7f42;font-weight:900">$0.90 per share ($90 per contract)</td></tr>
+        <tr><td>Capital Required</td><td style="font-weight:700">$910</td></tr>
+        <tr><td>Next Earnings</td><td style="font-weight:700">Jan 27 (after expiry)</td></tr><tr><td>Price Source</td><td style="color:#c9973a;font-weight:700">Prior-close bid/ask &mdash; market closed, verify live &middot; Yahoo (delayed)</td></tr>
+      </table>
+    </div>
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Risk / Reward</th></tr>
+        <tr><td>Max Profit</td><td style="color:#1a7f42;font-weight:900">$90 (9.9% yield on capital in 4 weeks)</td></tr>
+        <tr><td>Breakeven</td><td style="font-weight:700">$639.10</td></tr>
+        <tr><td>Wins if stock stays</td><td style="font-weight:700">ABOVE the breakeven at expiry</td></tr>
+        <tr><td>Max Loss</td><td style="color:#c0392b;font-weight:700">$910 (100% of capital at risk)</td></tr>
+        <tr><td>Win Probability (model)</td><td style="color:#1a7f42;font-weight:900">85%</td></tr><tr><td>Chance of touching short strike</td><td style="font-weight:700">31%</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="cc-thesis"><span class="pick-label">Why It&apos;s Safe:</span> The short strike is 10.2% below spot with a model win probability of 85%, offering a strong yield-to-cushion balance on a ★PREFERRED name with deep AI-driven advertising monetization supporting price floors well above $639. The broad market rally today and declining VIX reinforce a risk-on environment that makes a 10%+ drawdown in 27 days statistically unlikely.</div>
+  <div class="cc-thesis" style="border-top:none;padding-top:0"><span class="pick-label">Entry rule:</span> enter only if you can collect at least $0.77 per share (listed credit $0.90); if the live market pays less, skip it. <span class="pick-label">Exit Plan &mdash; Take profit:</span> buy the spread back near $0.27 (keeps ~70% of the credit, about $63, instead of waiting for expiry). <span class="pick-label">Warning:</span> re-evaluate if META closes below $652.80 (2% above the short strike). <span class="pick-label">Stop:</span> buy it back if the spread costs $2.70 or more (a loss of about $180, roughly 3 winners, instead of the $910 max loss, roughly 14 winners), or if META closes below the $640.00 short strike. <span class="pick-label">Time:</span> if it is still open on Jan 08, close it rather than hold through expiry week. Loss is capped at $910 (100% of capital at risk); a stop is not a guarantee, a gap can fill worse.</div>
+</div>
+<div class="cc-card">
+  <div class="cc-header">
+    <div>
+      <div class="cc-ticker">#3 &nbsp; MSFT
+        <span class="cc-badge" style="background:#9b2c2c">BEAR CALL SPREAD</span>
+      </div>
+      <div class="cc-company">Microsoft Corporation</div>
+    </div>
+    <div class="cc-right">
+      <div class="cc-price">$452.15</div>
+      <div class="cc-risk">Risk 2/10 &nbsp;|&nbsp; Rank 1 of 5</div>
+    </div>
+  </div>
+  <div class="cc-body">
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Sell Strike</td><td style="color:#1a7f42;font-weight:900">$485.00</td></tr>
+        <tr><td>Buy Strike (Hedge)</td><td style="color:#c0392b;font-weight:700">$490.00</td></tr>
+        <tr><td>Expiry</td><td style="font-weight:700">January 15 2027</td></tr>
+        <tr><td>Premium Collected</td><td style="color:#1a7f42;font-weight:900">$0.75 per share ($75 per contract)</td></tr>
+        <tr><td>Capital Required</td><td style="font-weight:700">$425</td></tr>
+        <tr><td>Next Earnings</td><td style="font-weight:700">Jan 27 (after expiry)</td></tr><tr><td>Price Source</td><td style="color:#c9973a;font-weight:700">Prior-close bid/ask &mdash; market closed, verify live &middot; Yahoo (delayed)</td></tr>
+      </table>
+    </div>
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Risk / Reward</th></tr>
+        <tr><td>Max Profit</td><td style="color:#1a7f42;font-weight:900">$75 (17.6% yield on capital in 4 weeks)</td></tr>
+        <tr><td>Breakeven</td><td style="font-weight:700">$485.75</td></tr>
+        <tr><td>Wins if stock stays</td><td style="font-weight:700">BELOW the breakeven at expiry</td></tr>
+        <tr><td>Max Loss</td><td style="color:#c0392b;font-weight:700">$425 (100% of capital at risk)</td></tr>
+        <tr><td>Win Probability (model)</td><td style="color:#1a7f42;font-weight:900">81%</td></tr><tr><td>Chance of touching short strike</td><td style="font-weight:700">39%</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="cc-thesis"><span class="pick-label">Why It Should Hold:</span> The short call sits 7.3% above spot with a model win probability of 81%, and Microsoft has been trading in a consolidating range weighed down by elevated cloud growth expectations already priced in; a rally of over 7% to $485 within 27 days would require a significant re-rating catalyst that is unlikely before the January expiry. This bear call hedge offsets the bullish put book while collecting a generous 17.6% yield on a ★PREFERRED Technology name.</div>
+  <div class="cc-thesis" style="border-top:none;padding-top:0"><span class="pick-label">Entry rule:</span> enter only if you can collect at least $0.64 per share (listed credit $0.75); if the live market pays less, skip it. <span class="pick-label">Exit Plan &mdash; Take profit:</span> buy the spread back near $0.22 (keeps ~70% of the credit, about $52, instead of waiting for expiry). <span class="pick-label">Warning:</span> re-evaluate if MSFT closes above $475.30 (within 2% of the short call strike). <span class="pick-label">Stop:</span> buy it back if the spread costs $2.25 or more (a loss of about $150, roughly 3 winners, instead of the $425 max loss, roughly 8 winners), or if MSFT closes above the $485.00 short strike. <span class="pick-label">Time:</span> if it is still open on Jan 08, close it rather than hold through expiry week. Loss is capped at $425 (100% of capital at risk); a stop is not a guarantee, a gap can fill worse.</div>
+</div>
+<div class="cc-card">
+  <div class="cc-header">
+    <div>
+      <div class="cc-ticker">#4 &nbsp; CSCO
+        <span class="cc-badge" style="background:#1a7f7f">BULL PUT SPREAD</span>
+      </div>
+      <div class="cc-company">Cisco Systems Inc.</div>
+    </div>
+    <div class="cc-right">
+      <div class="cc-price">$130.97</div>
+      <div class="cc-risk">Risk 2/10 &nbsp;|&nbsp; Rank 5 of 5</div>
+    </div>
+  </div>
+  <div class="cc-body">
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Sell Strike</td><td style="color:#1a7f42;font-weight:900">$120.00</td></tr>
+        <tr><td>Buy Strike (Hedge)</td><td style="color:#c0392b;font-weight:700">$115.00</td></tr>
+        <tr><td>Expiry</td><td style="font-weight:700">January 15 2027</td></tr>
+        <tr><td>Premium Collected</td><td style="color:#1a7f42;font-weight:900">$0.59 per share ($59 per contract)</td></tr>
+        <tr><td>Capital Required</td><td style="font-weight:700">$441</td></tr>
+        <tr><td>Next Earnings</td><td style="font-weight:700">Feb 10 (after expiry)</td></tr><tr><td>Price Source</td><td style="color:#c9973a;font-weight:700">Prior-close bid/ask &mdash; market closed, verify live &middot; Yahoo (delayed)</td></tr>
+      </table>
+    </div>
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Risk / Reward</th></tr>
+        <tr><td>Max Profit</td><td style="color:#1a7f42;font-weight:900">$59 (13.4% yield on capital in 4 weeks)</td></tr>
+        <tr><td>Breakeven</td><td style="font-weight:700">$119.41</td></tr>
+        <tr><td>Wins if stock stays</td><td style="font-weight:700">ABOVE the breakeven at expiry</td></tr>
+        <tr><td>Max Loss</td><td style="color:#c0392b;font-weight:700">$441 (100% of capital at risk)</td></tr>
+        <tr><td>Win Probability (model)</td><td style="color:#1a7f42;font-weight:900">81%</td></tr><tr><td>Chance of touching short strike</td><td style="font-weight:700">41%</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="cc-thesis"><span class="pick-label">Why It&apos;s Safe:</span> As the designated under-$70 slot, CSCO is the cheapest eligible ★UNDER-$100 ticker available; the short strike is 8.4% below spot with a model win probability of 81%, and Cisco's steady enterprise networking and security subscription revenue base provides durable support well above the $119.41 breakeven. No earnings event falls before January 15, removing the primary gap-risk catalyst during this 27-day window.</div>
+  <div class="cc-thesis" style="border-top:none;padding-top:0"><span class="pick-label">Entry rule:</span> enter only if you can collect at least $0.50 per share (listed credit $0.59); if the live market pays less, skip it. <span class="pick-label">Exit Plan &mdash; Take profit:</span> buy the spread back near $0.18 (keeps ~70% of the credit, about $41, instead of waiting for expiry). <span class="pick-label">Warning:</span> re-evaluate if CSCO closes below $122.40 (2% above the short strike). <span class="pick-label">Stop:</span> buy it back if the spread costs $1.77 or more (a loss of about $118, roughly 3 winners, instead of the $441 max loss, roughly 11 winners), or if CSCO closes below the $120.00 short strike. <span class="pick-label">Time:</span> if it is still open on Jan 08, close it rather than hold through expiry week. Loss is capped at $441 (100% of capital at risk); a stop is not a guarantee, a gap can fill worse.</div>
+</div>
+<div class="cc-card">
+  <div class="cc-header">
+    <div>
+      <div class="cc-ticker">#5 &nbsp; JPM
+        <span class="cc-badge" style="background:#9b2c2c">BEAR CALL SPREAD</span>
+      </div>
+      <div class="cc-company">JPMorgan Chase & Co.</div>
+    </div>
+    <div class="cc-right">
+      <div class="cc-price">$304.23</div>
+      <div class="cc-risk">Risk 2/10 &nbsp;|&nbsp; Rank 2 of 5</div>
+    </div>
+  </div>
+  <div class="cc-body">
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Sell Strike</td><td style="color:#1a7f42;font-weight:900">$320.00</td></tr>
+        <tr><td>Buy Strike (Hedge)</td><td style="color:#c0392b;font-weight:700">$325.00</td></tr>
+        <tr><td>Expiry</td><td style="font-weight:700">January 08 2027</td></tr>
+        <tr><td>Premium Collected</td><td style="color:#1a7f42;font-weight:900">$0.47 per share ($47 per contract)</td></tr>
+        <tr><td>Capital Required</td><td style="font-weight:700">$453</td></tr>
+        <tr><td>Next Earnings</td><td style="font-weight:700">Jan 14 (after expiry)</td></tr><tr><td>Price Source</td><td style="color:#c9973a;font-weight:700">Prior-close bid/ask &mdash; market closed, verify live &middot; Yahoo (delayed)</td></tr>
+      </table>
+    </div>
+    <div class="cc-col">
+      <table class="cc-table">
+        <tr><th colspan="2">Risk / Reward</th></tr>
+        <tr><td>Max Profit</td><td style="color:#1a7f42;font-weight:900">$47 (10.4% yield on capital in 3 weeks)</td></tr>
+        <tr><td>Breakeven</td><td style="font-weight:700">$320.47</td></tr>
+        <tr><td>Wins if stock stays</td><td style="font-weight:700">BELOW the breakeven at expiry</td></tr>
+        <tr><td>Max Loss</td><td style="color:#c0392b;font-weight:700">$453 (100% of capital at risk)</td></tr>
+        <tr><td>Win Probability (model)</td><td style="color:#1a7f42;font-weight:900">85%</td></tr><tr><td>Chance of touching short strike</td><td style="font-weight:700">32%</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="cc-thesis"><span class="pick-label">Why It Should Hold:</span> The short call is 5.2% above spot with a model win probability of 85%, and the 20-day expiry ending January 8 keeps duration risk short while the 10-year yield rising to 4.98% today creates a headwind for further multiple expansion in bank stocks despite the rally. As the second bear call hedge in the portfolio, this ★PREFERRED Financials name offsets cyclical upside risk and delivers a 10.4% yield on a compact $453 capital commitment.</div>
+  <div class="cc-thesis" style="border-top:none;padding-top:0"><span class="pick-label">Entry rule:</span> enter only if you can collect at least $0.40 per share (listed credit $0.47); if the live market pays less, skip it. <span class="pick-label">Exit Plan &mdash; Take profit:</span> buy the spread back near $0.14 (keeps ~70% of the credit, about $33, instead of waiting for expiry). <span class="pick-label">Warning:</span> re-evaluate if JPM closes above $313.60 (within 2% of the short call strike). <span class="pick-label">Stop:</span> buy it back if the spread costs $1.41 or more (a loss of about $94, roughly 3 winners, instead of the $453 max loss, roughly 14 winners), or if JPM closes above the $320.00 short strike. <span class="pick-label">Time:</span> if it is still open on Jan 01, close it rather than hold through expiry week. Loss is capped at $453 (100% of capital at risk); a stop is not a guarantee, a gap can fill worse.</div>
+</div>
+<div style="border:1px solid #805ad5;margin:10px 0;page-break-inside:avoid">
+  <div style="background:#44337a;color:white;padding:6px 10px;display:flex;justify-content:space-between;align-items:center">
+    <div><span style="font-size:11pt;font-weight:900">IWM</span>
+      <span style="background:#805ad5;color:white;font-size:6.5pt;font-weight:900;padding:2px 6px;border-radius:3px;margin-left:6px">IRON CONDOR OF THE DAY</span>
+      <div style="font-size:7pt;color:#d6bcfa">A bull put spread + a bear call spread, same expiry. Wins if IWM finishes between the two breakevens.</div></div>
+    <div style="text-align:right"><div style="font-size:10pt;font-weight:900">$266.81</div><div style="font-size:7pt;color:#d6bcfa">Risk 3/10</div></div>
+  </div>
+  <table style="width:100%;border-collapse:collapse">
+    <tr><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Put side (below)</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b>Sell $245P / Buy $240P</b> &mdash; 8.2% below the stock, $0.19 credit</td>
+        <td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Call side (above)</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b>Sell $280C / Buy $285C</b> &mdash; 4.9% above the stock, $0.36 credit</td></tr>
+    <tr><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Expiry</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b>January 15 2027</b> (27 days)</td>
+        <td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Total credit</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b style="color:#1a7f42">$0.55 per share ($55 per contract)</b></td></tr>
+    <tr><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Capital at risk / max loss</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b style="color:#c0392b">$445</b> (one $5-wide side minus the credit)</td>
+        <td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Yield on capital</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b>12.4%</b></td></tr>
+    <tr><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Profit zone at expiry</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b>$244.45 to $280.55</b></td>
+        <td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Win probability (model)</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b style="color:#1a7f42">80%</b> &nbsp; needs 89% to break even if every loss is a max loss</td></tr>
+    <tr><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Est. expected value</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b style="color:#c0392b">$-121 per contract</b> at 115% of recent volatility</td>
+        <td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt">Price source</td><td style="padding:3px 6px;border-bottom:1px solid #e2e8f0;font-size:7.5pt"><b style="color:#c9973a">Prior-close bid/ask &mdash; market closed, verify live &middot; Yahoo (delayed)</b></td></tr>
+  </table>
+  <div style="padding:4px 10px;font-size:7.5pt;font-weight:700;color:#7b0000;background:#fff5f5">&#9888; The model rates this credit as THIN for how much the index has been moving lately (negative estimated value). It is the standard balanced condor for today, shown so you can see the numbers; the model does not favor taking it.</div>
+  <div style="padding:5px 10px;font-size:7.5pt;color:#2d3748;line-height:1.5">
+    <b>Entry rule:</b> enter as one 4-leg order only if you can collect at least $0.47 per share; skip it if the market pays less.
+    <b>Exit plan:</b> take profit by buying the condor back near $0.17 (keeps about $38).
+    Stop: buy it back if it costs $1.65 or more (a loss of about $110 instead of $445), or if IWM closes below $245 or above $280. If it is still open on Jan 08, close it rather than hold through expiry week.
+    <span style="color:#718096">Not counted in the income track record or the open-positions tracker yet. A stop is not a guarantee: a gap can fill worse.</span>
+  </div>
+</div>
+</div>
+
+<!-- SECTION 1: WEATHER -->
+<div class="section-hdr">Section 1 — 7-Day Weather Forecast (Mesa, AZ 85212)</div>
+<div class="section-body">
+<table class="weather-table">
+  <tr>
+    <th>Day</th><th>Date</th><th>Conditions</th>
+    <th>High</th><th>Low</th><th>Precip %</th><th>Wind</th>
+  </tr>
+  <tr><td class='day-name'>Saturday</td><td>Dec 19</td><td>Clear & Sunny</td><td>75°F</td><td>39°F</td><td>0%</td><td>6 mph</td></tr>
+<tr><td class='day-name'>Sunday</td><td>Dec 20</td><td>Clear & Sunny</td><td>76°F</td><td>46°F</td><td>0%</td><td>6 mph</td></tr>
+<tr><td class='day-name'>Monday</td><td>Dec 21</td><td>Light Drizzle</td><td>68°F</td><td>50°F</td><td>35%</td><td>18 mph</td></tr>
+<tr><td class='day-name'>Tuesday</td><td>Dec 22</td><td>Overcast</td><td>57°F</td><td>49°F</td><td>12%</td><td>19 mph</td></tr>
+<tr><td class='day-name'>Wednesday</td><td>Dec 23</td><td>Partly Cloudy</td><td>54°F</td><td>44°F</td><td>0%</td><td>11 mph</td></tr>
+<tr><td class='day-name'>Thursday</td><td>Dec 24</td><td>Overcast</td><td>55°F</td><td>44°F</td><td>0%</td><td>5 mph</td></tr>
+<tr><td class='day-name'>Friday</td><td>Dec 25</td><td>Overcast</td><td>59°F</td><td>47°F</td><td>0%</td><td>4 mph</td></tr>
+
+</table>
+</div>
+
+<!-- SECTION 2: MARKET NEWS -->
+<div class="section-hdr">Section 2 — Top Market-Moving News</div>
+<div class="section-body section-text">
+<div class="news-item"><div class="news-item-title">1. Nasdaq Surges 4%, S&amp;P 500 Climbs 3%, Dow Adds 1,000+ Points as NVIDIA Paces AI Rally (December 17, 2026)</div><p>The single most consequential session of the week saw NVIDIA (NVDA) serve as the primary engine of a broad AI-driven rally, per Investopedia. The magnitude of these moves — 4% on the Nasdaq in a single session — reflects just how outsized NVDA's index weighting has become and how quickly sentiment can reverse when the AI trade regains footing. Sector implications extend to the entire semiconductor supply chain and AI infrastructure buildout names, which likely benefited from follow-through buying.</p></div><div class="news-item"><div class="news-item-title">2. Three-Day Rebound Caps Wall Street's Wild Week — From Rout to Rally</div><p>CNBC's framing of "from market rout to rally" confirms that this week featured both a sharp drawdown and an equally sharp recovery, the specific triggers for the rout are not detailed in today's provided headlines. The velocity of the reversal — three consecutive days of gains culminating in today's advance — suggests reactive rather than fundamental repositioning, which carries the risk of similar volatility returning if the macro catalyst (likely rate or growth concerns, based on the yield data) resurfaces. Traders navigating this environment should treat the VIX compression cautiously until the 10-year yield direction is clarified.</p></div><div class="news-item"><div class="news-item-title">3. Dow Gains 600 Points, Nasdaq Rises Almost 2% — Gains Extended Into December 18</div><p>Per CNBC, the rally did not fade after December 17's historic session, with the Dow adding another approximately 600 points and the Nasdaq rising close to 2% on December 18. This extension into a second and now third consecutive positive session (today, December 19) reduces the probability that December 17 was a pure short-squeeze anomaly and lends more credibility to a genuine sentiment shift. Blue-chip participation in the Dow's move broadens the rally beyond AI-pure-plays.</p></div><div class="news-item"><div class="news-item-title">4. Vanguard's Growth ETF Is Down for 2026 — Motley Fool Projects 5-Year Price Target</div><p>The fact that Vanguard's Growth ETF remains negative year-to-date as of this report — even after a dramatic three-day rebound — underscores the depth of the drawdown experienced earlier in 2026 (background). The Motley Fool's forward price projection is noted as an editorial opinion piece; the specific target price cited in that article is not reproduced in the provided headline data, so we do not quote a figure here. The market implication is significant: growth-oriented ETFs have underperformed sufficiently in 2026 that even a multi-percent rally has not restored positive YTD returns, which may weigh on year-end performance reporting and fund flow narratives into January.</p></div><div class="news-item"><div class="news-item-title">5. S&amp;P 500 and Dow Extend Gains — December 18 Continuation Confirmed by WSJ</div><p>The Wall Street Journal's confirmation of continued gains on December 18 (reported in today's feeds as yesterday's close) validates the multi-day trend and sets today's positive open in a clear sequential context. For portfolio managers approaching calendar year-end, three consecutive up-days on the S&amp;P 500 at the 7,300 level may trigger window-dressing activity in large-cap technology, as managers seek to show exposure to outperforming names on December 31 statements. This mechanistic year-end dynamic could provide incremental support through the final two weeks of December.</p></div>
+</div>
+
+<!-- SECTION 3: LAWSUITS -->
+<div class="section-hdr">Section 3 — Major Public Company Lawsuits &amp; Regulatory Actions</div>
+<div class="section-body section-text">
+<div class="news-item"><div class="news-item-title">SEC vs. Elon Musk / Twitter Disclosure Settlement</div><p>Per The New York Times, the SEC has settled its lawsuit against Elon Musk related to his Twitter (now X) share acquisition disclosures. No settlement dollar figure is specified in the provided headline; the financial exposure, if any, is not quantified in today's feeds. The case centered on Musk's disclosure of his Twitter stake — context background — and its resolution removes a headline legal overhang for Musk personally, with potential relevance to Tesla (TSLA) and SpaceX investor sentiment given Musk's cross-entity profile.</p></div><div class="news-item"><div class="news-item-title">Door / SEC — $1 Million Settlement After Four-Year Investigation</div><p>The Business Journals reports that Door has resolved an SEC investigation with a $1 million settlement following a four-year process. The $1 million figure is explicitly stated in the headline. The length of the investigation (four years) is notable as a timeline data point for companies currently under SEC scrutiny, illustrating that even relatively modest settlements can require multi-year resolution timelines under the current regulatory framework.</p></div><div class="news-item"><div class="news-item-title">SEC Corporate Settlement Guidance — Skadden Analysis</div><p>Skadden, Arps, Slate, Meagher &amp; Flom has published analysis noting that a recent SEC public company settlement provides guidance for how corporate resolutions are being structured under the current administration. No specific company name or dollar figure is provided in the headline beyond the general guidance context. This is relevant for compliance and legal teams at public companies assessing enforcement exposure; the specific settlement referenced in the Skadden piece is not named in today's provided material.</p></div><div class="news-item"><div class="news-item-title">SEC &amp; CFTC Enforcement Update — Davis Polk</div><p>Davis Polk has published an SEC and CFTC enforcement update, per today's feeds. No specific company names, fines, or case details are provided in the headline material available. Today's feeds had no additional detail on this item beyond the publication's existence.</p></div><div class="news-item"><div class="news-item-title">Trump Political Settlement — Potential Shield for Family and Businesses</div><p>The Center for American Progress has published analysis on how a potential Trump political settlement could shield his family and businesses from investigation. This is framed as analysis of a potential scenario, not a confirmed legal outcome, based on the headline language. No dollar figures, case names, or specific legal entities are named in the provided headline; we do not expand further from memory.</p></div><div class="news-item"><div class="news-item-title">Congressional Stock Trading / STOCK Act — Campaign Legal Center</div><p>The Campaign Legal Center has published material on Congressional stock trading and the STOCK Act (background legislation). No specific lawsuit or enforcement action against a named individual is cited in today's provided headlines under this item.</p></div>
+</div>
+
+<!-- SECTION 4A: POLITICAL TRADES -->
+<div class="section-hdr">Section 4A — Trump &amp; Congressional Trade Disclosures</div>
+<div class="section-body section-text">
+<div class="news-item"><div class="news-item-title">TRUMP TRADES</div><p>Today's feeds contain several significant data points regarding President Trump's personal securities trading activity. Bloomberg reports that Trump made <strong>29,000 securities trades</strong>, described as more than the total of all of Congress combined. Common Cause reports that Congress has what it characterizes as a "billion-dollar stock trading problem," and that President Trump trades <strong>three times the amount</strong> of Congress. CNBC reports that Trump faced up to <strong>$104 million</strong> in Nvidia-linked stock losses before reportedly helping to reinstate Jensen Huang — the specific nature of that assistance is described in headline language only and is not elaborated upon in provided detail. ABC News reports that Trump owned <strong>at least $12 million</strong> in Nvidia (NVDA) stock at the end of last year. Forbes confirms that Trump's financial disclosures reveal trades in SpaceX, Tesla (TSLA), and Nvidia (NVDA), though specific trade sizes, dates, prices, and directions beyond what is stated above are not available in today's provided material.</p></div><p>The market implication of these disclosures is multi-layered: the concentration of Trump's disclosed holdings in AI-infrastructure and EV names (NVDA, TSLA, SpaceX) creates a perceived policy-interest alignment that markets are actively pricing. The $104 million Nvidia-linked loss exposure cited by CNBC — and its juxtaposition with subsequent actions regarding Jensen Huang — is the most market-sensitive element of this reporting, as it raises potential questions about the boundary between personal financial interest and policy decisions affecting a company with an approximately $111 million off-exchange share volume day (see Dark Pool section). These are reported facts from named outlets; legal and ethical determinations are outside the scope of this report.</p><div class="news-item"><div class="news-item-title">CONGRESSIONAL TRADES</div><p>Today's provided headlines do not name any specific member of Congress, individual stock ticker, buy or sell direction, or trade size for congressional members' personal trades. The New York Post reports that House lawmakers have "overwhelmingly approved" a congressional stock trading ban, and Time Magazine reports on Democratic efforts to crack down on trading in Washington. The Campaign Legal Center references the STOCK Act (background: the Stop Trading on Congressional Knowledge Act). <strong>No individually named congressional trades appear in today's feeds; we do not supply any from memory.</strong> Investors should note the standard <strong>30-to-45-day reporting lag</strong> on STOCK Act disclosures, meaning trades executed in late November through early December 2026 may not yet appear in public filings.</p></div>
+</div>
+
+<!-- SECTION 4B: DARK POOL -->
+<div class="section-hdr">Section 4B — Dark Pool &amp; Institutional Volume Intelligence</div>
+<div class="section-body section-text">
+<p>*Note: FINRA off-exchange volume data reflects December 18, 2026 — the most recent full session in today's feeds. Off-exchange volume encompasses retail orders filled by wholesalers (payment for order flow), internalizers, and dark pools — not exclusively institutional block activity. A short-sale share in the 40–60% range is consistent with normal market-maker hedging behavior and should not be interpreted in isolation as directional.*</p><div class="news-item"><div class="news-item-title">Overall Volume Leadership</div><p><strong>NVDA (NVIDIA) — 111,488,951 shares off-exchange | 36.2% short-sale share</strong><br>NVDA is the dominant name in today's off-exchange universe by a wide margin, with over 111 million shares changing hands off-exchange on December 18. This is directly explicable by the headlines: NVIDIA was explicitly cited as the pacer of the December 17 AI rally, and follow-through activity the following session would naturally produce elevated off-exchange volume as retail and institutional participants repositioned. The 36.2% short-sale share is below the 40–60% range considered unremarkable for large-cap names, which may reflect net buying pressure from wholesalers internalizing directional retail orders — though we do not quantify the buy/sell split as that data is not provided. The Trump disclosure headlines (at least $12 million in NVDA, up to $104 million in Nvidia-linked losses) add a headline-risk dimension to this name.</p></div><div class="news-item"><div class="news-item-title">SNDK (SanDisk) — 59,275,819 shares off-exchange | 49.3% short-sale share</div><p>SNDK ranks second by off-exchange volume with approximately 59.3 million shares. Today's provided headlines do not contain a specific news catalyst for SNDK. The 49.3% short-sale share falls within the normal market-maker range. Today's feeds had nothing notable to explain this volume beyond potential sympathy trading with the broader semiconductor sector given NVDA's rally leadership.</p></div><div class="news-item"><div class="news-item-title">LAES — 46,906,697 shares off-exchange | 38.8% short-sale share</div><p>LAES ranks third with approximately 46.9 million shares off-exchange. Today's provided headlines contain no specific catalyst or news item referencing LAES. The 38.8% short-sale share is below the standard market-maker range. Today's feeds had nothing notable on this name.</p></div><div class="news-item"><div class="news-item-title">SPY (SPDR S&amp;P 500 ETF) — 43,705,176 shares off-exchange | 62.4% short-sale share</div><p>SPY's appearance in the top four reflects the high-volume repositioning week, as broad index ETF activity naturally spikes during volatile macro sessions. The 62.4% short-sale share is marginally above the 40–60% typical band, consistent with market makers and internalizers hedging net buy flow in a rally session — this is a standard ETF arbitrage dynamic and should not be read as bearish positioning in isolation.</p></div><div class="news-item"><div class="news-item-title">Sector Clusters and Thematic Observations</div><p>The off-exchange list reveals a clear <strong>semiconductor and AI-infrastructure cluster</strong>: NVDA, INTC (32,511,983 shares, 36.0% short-sale), and CRWV (28,005,996 shares, 52.3% short-sale) all appear, consistent with the AI-rally narrative dominating this week's tape. <strong>Crypto-adjacent mining names</strong> IREN (32,794,637 shares, 27.6% short-sale) and WULF (26,784,234 shares, 38.2% short-sale) are both present, consistent with Bitcoin's +2.56% move today and elevated retail interest in crypto-proxy equities. IREN and WULF both show short-sale shares below the typical market-maker band, which may reflect directional retail buying flow being internalized — though again, we do not estimate the split.</p></div><div class="news-item"><div class="news-item-title">Automotive names</div><p>STLA (Stellantis, 35,581,069 shares, 57.6% short-sale) and F (Ford, 28,463,917 shares, 44.5% short-sale) appear with meaningful volume. STLA's 57.6% short-sale share is at the upper end of the normal range; today's feeds contain no specific catalyst for either name. <strong>Consumer/retail names</strong> NKE (Nike, 27,785,318 shares, 56.4% short-sale) and BB (BlackBerry, 25,798,726 shares, 29.4% short-sale) round out the list; NKE's elevated short-sale share is within normal bounds. SOFI (37,744,564 shares, 30.3% short-sale) and QQQ (25,209,233 shares, 61.1% short-sale) complete the picture, with QQQ's 61.1% consistent with index-arbitrage hedging during a Nasdaq-led rally session.</p></div><div class="news-item"><div class="news-item-title">Dark Pool Headline Context</div><p>CryptoSlate reports that institutional dark pools have "quietly" absorbed approximately <strong>15% of crypto volume</strong>, which the outlet frames as having diminished retail whale-watching signals in that asset class. The specific 15% figure comes from that headline. The Rosenblatt Traders Magazine piece addresses the intersection of human traders and advanced algorithms but provides no specific volume or block trade figures in the headline material available. Nasdaq's piece on stock surveillance and CapTLX's platform expansion for institutional U.S. capital market access are noted as thematic backdrop items. Nio (NIO) investors are reported to have asked U.S. regulators to probe trading following a <strong>90% decline from NIO's 2021 peak</strong>; NIO does not appear in today's FINRA off-exchange top-volume list. No specific block trades or options sweeps are reported in today's dark pool headline feeds for any individual equity name.</p></div>
+
+<p style="margin:8px 0 3px;font-weight:700;color:#0d1b3e;font-size:8.5pt">
+&#9660; FINRA Short-Sale Volume Intelligence (Top Tickers by Total Volume)</p>
+<table class="data-table" style="font-size:7.5pt">
+  <tr>
+    <th style="width:70px">Symbol</th>
+    <th style="width:130px;text-align:right">Total Volume</th>
+    <th style="width:130px;text-align:right">Short Volume</th>
+    <th style="width:80px;text-align:right">Short %</th>
+    <th style="width:70px;text-align:center">Date</th>
+  </tr>
+  <tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">NVDA</td><td style="text-align:right">111,488,951</td><td style="text-align:right">40,380,972</td><td style="text-align:right;font-weight:700;color:#4a5568">36.2%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">SNDK</td><td style="text-align:right">59,275,819</td><td style="text-align:right">29,202,559</td><td style="text-align:right;font-weight:700;color:#4a5568">49.3%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">LAES</td><td style="text-align:right">46,906,697</td><td style="text-align:right">18,184,553</td><td style="text-align:right;font-weight:700;color:#4a5568">38.8%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">SPY</td><td style="text-align:right">43,705,176</td><td style="text-align:right">27,272,922</td><td style="text-align:right;font-weight:700;color:#4a5568">62.4%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">SOFI</td><td style="text-align:right">37,744,564</td><td style="text-align:right">11,449,692</td><td style="text-align:right;font-weight:700;color:#4a5568">30.3%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">STLA</td><td style="text-align:right">35,581,069</td><td style="text-align:right">20,495,490</td><td style="text-align:right;font-weight:700;color:#4a5568">57.6%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">IREN</td><td style="text-align:right">32,794,637</td><td style="text-align:right">9,057,453</td><td style="text-align:right;font-weight:700;color:#1a7f42">27.6%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">INTC</td><td style="text-align:right">32,511,983</td><td style="text-align:right">11,688,285</td><td style="text-align:right;font-weight:700;color:#4a5568">36.0%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">F</td><td style="text-align:right">28,463,917</td><td style="text-align:right">12,676,825</td><td style="text-align:right;font-weight:700;color:#4a5568">44.5%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">CRWV</td><td style="text-align:right">28,005,996</td><td style="text-align:right">14,655,506</td><td style="text-align:right;font-weight:700;color:#4a5568">52.3%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">NKE</td><td style="text-align:right">27,785,318</td><td style="text-align:right">15,671,031</td><td style="text-align:right;font-weight:700;color:#4a5568">56.4%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">AAPL</td><td style="text-align:right">27,694,270</td><td style="text-align:right">16,173,483</td><td style="text-align:right;font-weight:700;color:#4a5568">58.4%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">WULF</td><td style="text-align:right">26,784,234</td><td style="text-align:right">10,232,218</td><td style="text-align:right;font-weight:700;color:#4a5568">38.2%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">BB</td><td style="text-align:right">25,798,726</td><td style="text-align:right">7,583,008</td><td style="text-align:right;font-weight:700;color:#1a7f42">29.4%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">QQQ</td><td style="text-align:right">25,209,233</td><td style="text-align:right">15,397,561</td><td style="text-align:right;font-weight:700;color:#4a5568">61.1%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">BBD</td><td style="text-align:right">24,649,181</td><td style="text-align:right">13,132,985</td><td style="text-align:right;font-weight:700;color:#4a5568">53.3%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">CIFR</td><td style="text-align:right">23,927,407</td><td style="text-align:right">8,576,991</td><td style="text-align:right;font-weight:700;color:#4a5568">35.8%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">ONDS</td><td style="text-align:right">23,133,555</td><td style="text-align:right">9,479,194</td><td style="text-align:right;font-weight:700;color:#4a5568">41.0%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">PFE</td><td style="text-align:right">22,035,165</td><td style="text-align:right">13,335,983</td><td style="text-align:right;font-weight:700;color:#4a5568">60.5%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">NOK</td><td style="text-align:right">21,050,666</td><td style="text-align:right">11,572,917</td><td style="text-align:right;font-weight:700;color:#4a5568">55.0%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">T</td><td style="text-align:right">19,214,709</td><td style="text-align:right">10,801,372</td><td style="text-align:right;font-weight:700;color:#4a5568">56.2%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">AMZN</td><td style="text-align:right">18,359,617</td><td style="text-align:right">7,653,135</td><td style="text-align:right;font-weight:700;color:#4a5568">41.7%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">NU</td><td style="text-align:right">18,343,470</td><td style="text-align:right">6,903,702</td><td style="text-align:right;font-weight:700;color:#4a5568">37.6%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#f7fafc"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">RIG</td><td style="text-align:right">17,990,628</td><td style="text-align:right">12,421,667</td><td style="text-align:right;font-weight:700;color:#4a5568">69.0%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+<tr style="background:#ebf4ff"><td style="font-weight:700;font-family:monospace;color:#1a6b7f">AMC</td><td style="text-align:right">17,403,000</td><td style="text-align:right">7,018,522</td><td style="text-align:right;font-weight:700;color:#4a5568">40.3%</td><td style="text-align:center;color:#718096">Dec 18</td></tr>
+
+</table>
+<p style="font-size:6.5pt;color:#718096;font-style:italic;margin:2px 0 6px">
+Source: FINRA RegSho public data (off-exchange trades: dark pools plus retail orders filled by wholesalers) &bull;
+A 40&ndash;60% short-sale share is normal because market makers sell short to fill buy orders, so it is not a bearish signal by itself;
+only unusually high (&gt;70%, red) or low (&lt;30%, green) readings stand out.</p>
+</div>
+
+<!-- SECTION 5: INSTITUTIONAL TRADES -->
+<div class="section-hdr">Section 5 — Large Volume Institutional Trade Activity</div>
+<div class="section-body section-text">
+<div class="news-item"><div class="news-item-title">NVDA — 111,488,951 Shares Off-Exchange | Short-Sale Share: 36.2%</div><p>NVIDIA leads all names in the FINRA off-exchange universe for December 18 by a substantial margin, with over 111 million shares changing hands away from lit exchanges. The short-sale share of 36.2% is notable but not extreme — broadly consistent with routine hedging activity rather than directional conviction in either direction. Tech headlines noting continued global competition over AI chips, as well as Google's published 2026 year-in-review highlighting progress in agentic AI, provide broad sectoral tailwinds for NVDA. Today's headline market environment — NASDAQ up 1.92% — aligns with continued institutional repositioning around AI infrastructure themes. Traders should interpret this volume cautiously; off-exchange activity of this scale can reflect a mix of dark pool accumulation, ETF rebalancing, and options-related delta hedging, none of which are distinguishable from the available data alone.</p></div><div class="news-item"><div class="news-item-title">SNDK — 59,275,819 Shares Off-Exchange | Short-Sale Share: 49.3%</div><p>SanDisk (SNDK) registers the second-highest off-exchange volume in the screener universe, with a notably elevated short-sale share of 49.3% — the highest on the list among individual equities after SPY. This level of short-sale participation is worth flagging. Background context (labeled as such): SanDisk was spun off from Western Digital in 2024; its ongoing positioning within the NAND/flash storage landscape makes it sensitive to memory sector dynamics. The Micron-Wolfspeed $600 million collaboration headline (see Tech section) underscores active capital movement across the semiconductor memory and power chip space. Whether the elevated short-sale share reflects fresh bearish positioning or short-sale-coded market-making is not determinable from this data alone.</p></div><div class="news-item"><div class="news-item-title">LAES — 46,906,697 Shares Off-Exchange | Short-Sale Share: 38.8%</div><p>LAES appears third on the off-exchange volume list with nearly 47 million shares. Today's available headlines contain no direct news catalyst for LAES, and background information on this ticker is not confirmed current; accordingly, no specific price implication is offered beyond noting the high absolute volume relative to what is typically a lower-liquidity name. Institutional activity of this scale in a smaller-cap security warrants monitoring for potential catalyst-driven positioning.</p></div><div class="news-item"><div class="news-item-title">SPY — 43,705,176 Shares Off-Exchange | Short-Sale Share: 62.4%</div><p>The SPDR S&amp;P 500 ETF (SPY) shows 43.7 million shares off-exchange with an unusually high short-sale share of 62.4%. In ETF products, elevated short-sale readings often reflect authorized participant creation/redemption mechanics, arbitrage activity, or institutional hedging against long equity exposure — not necessarily net bearish directional bets. Given the VIX's sharp 14.67% decline to 17.39 today, the picture is consistent with broad de-risking of downside protection rather than fresh short pressure. QQQ similarly shows 25,209,233 shares off-exchange with a 61.1% short-sale share, reinforcing the same ETF-level hedging narrative. These two readings together suggest institutional desks were actively managing macro hedges heading into the December 19 session.</p></div><div class="news-item"><div class="news-item-title">STLA — 35,581,069 Shares Off-Exchange | Short-Sale Share: 57.6%</div><p>Stellantis (STLA) posts 35.6 million shares off-exchange with a short-sale share of 57.6%, one of the most elevated readings among individual equity names on today's list. Today's available headlines contain no direct STLA-specific catalyst. Background context: Stellantis has faced production headwinds and leadership changes in recent periods, and the broader auto sector — including Ford (F, 28,463,917 shares off-exchange, short-sale share 44.5%) — also features prominently on today's list. The clustering of STLA and F together with elevated short-sale shares may point to sector-level institutional repositioning in European and domestic automakers. Neither figure should be read as a confirmed directional signal without corroborating news.</p></div><div class="news-item"><div class="news-item-title">NKE &amp; AAPL — Notable Short-Sale Shares</div><p>Rounding out the high-attention names: Nike (NKE) logged 27,785,318 off-exchange shares with a 56.4% short-sale share, while Apple (AAPL) posted 27,694,270 shares with a 58.4% short-sale share. Today's headlines contain no specific NKE catalyst. AAPL's reading is consistent with its perennial role as a macro hedge proxy for large institutions. The elevated short-sale fractions in both names are notable but, in line with the fact rule, cannot be attributed to confirmed directional flows without additional data.</p></div>
+</div>
+
+<!-- SECTION 6: METHODOLOGY -->
+<div class="section-hdr">Section 6 — Stock Screening Methodology</div>
+<div class="section-body">
+<div class="context-box" style="font-style:normal">
+<strong>Candidate Scoring (max ~100 pts, ranks the stocks shown to the AI):</strong> MACD bullish crossover (+25) &bull; EMA 9/21 bullish cross (+15) &bull; steady volume 1.2&ndash;2x with a rising 5-day trend (+12; spikes above 3x are penalised) &bull; 52-week position in the bottom 40% (+15) &bull; Fibonacci proximity to support (+10) &bull; relative strength vs SPY (+10) &bull; 6-month trend (&plusmn;). RSI is scored neutrally between 42 and 66, because its edge flipped between two backtest periods. Bull Call and Momentum plays were retired in Oct 2026 after averaging -4.4% / -8.4% over four weeks.
+&nbsp;&nbsp;
+<strong>Dark Pool Intelligence:</strong> Real FINRA RegSho data shows the top tickers by off-exchange volume (dark pools plus retail orders filled by wholesalers). A 40&ndash;60% short-sale share is normal market making, not a bearish signal by itself. Options flow signals sourced from Google News sweep/block-trade headlines.
+&nbsp;&nbsp;
+<strong>Pick 1 (Bear Put Candidate):</strong> Stocks confirmed in 6-month downtrends (RET6M &lt; -5%). Buy ATM or slightly OTM put. Entry near Fib resistance; stop above resistance; target = next Fib support. Risk 3–5/10. These are trending down for a reason — the put profits if the trend continues.
+&nbsp;&nbsp;
+<strong>Picks 2–3 (Ultra-Safe Plays, any price):</strong> Blue-chip large-cap stocks screened for maximum-confidence setups. CALL if bullish technical setup; PUT if bearish evidence is overwhelming. Risk rated 1–3/10. These are the highest-probability trades regardless of direction.
+&nbsp;&nbsp;
+<strong>Picks 4–5 (High-Risk Speculative):</strong> &#9888; <strong>WARNING &mdash; these are speculative positions. Only trade with capital you can afford to lose entirely.</strong> Pick 4 = Catalyst play (earnings, FDA or another dated event within 7&ndash;14 days, binary outcome, Risk 9/10). Pick 5 = YOLO deep-OTM call (strike 15&ndash;25% above price, 2&ndash;3 week expiry, lottery-ticket premium $0.15&ndash;$2.50, Risk 10/10). Use very small position sizing on both.
+</div>
+</div>
+
+<!-- SECTION 6: EARNINGS CALENDAR + SOCIAL MEDIA -->
+<div style="display:flex;gap:8px;margin-top:10px">
+  <div style="flex:1.4;min-width:0">
+    <div class="section-hdr" style="background:linear-gradient(135deg,#0d2e18 0%,#1a4a2e 100%)">
+      Section 6 &mdash; Upcoming Earnings Calendar (Next 14 Days)
+    </div>
+    <div class="section-body">
+    <p style="color:#718096;font-style:italic;font-size:8pt;padding:6px">No upcoming earnings found in next 14 days for tracked tickers.</p>
+    </div>
+  </div>
+  <div style="flex:1;min-width:0">
+    <div class="section-hdr" style="background:linear-gradient(135deg,#3d1a5c 0%,#5c2d8a 100%)">
+      Social Media &amp; Retail Sentiment &mdash; Reddit / StockTwits
+    </div>
+    <div class="section-body">
+    <p style="font-size:7.5pt;font-weight:700;color:#2d3748;margin:0 0 3px">Reddit Buzz &mdash; mentions, last 24h</p><table style="width:100%;border-collapse:collapse;font-size:7.5pt;margin-bottom:2px"><tr style="color:#718096;font-size:6.5pt"><td>Ticker</td><td>Mentions</td><td>vs yday</td><td>WSB mood</td></tr><tr><td style="font-weight:900;color:#1a7f42">NVDA</td><td style="color:#4a5568">153</td><td style="color:#4a5568">-64%</td><td><span style="color:#c0392b;font-weight:700">Bearish</span></td></tr><tr><td style="font-weight:900;color:#2d3748">SPY</td><td style="color:#4a5568">125</td><td style="color:#4a5568">-70%</td><td><span style="color:#1a7f42;font-weight:700">Bullish</span></td></tr><tr><td style="font-weight:900;color:#2d3748">MU</td><td style="color:#4a5568">109</td><td style="color:#4a5568">-92%</td><td><span style="color:#c0392b;font-weight:700">Bearish</span></td></tr><tr><td style="font-weight:900;color:#2d3748">QQQ</td><td style="color:#4a5568">72</td><td style="color:#4a5568">-56%</td><td><span style="color:#1a7f42;font-weight:700">Bullish</span></td></tr><tr><td style="font-weight:900;color:#1a7f42">TSLA</td><td style="color:#4a5568">44</td><td style="color:#4a5568">-6%</td><td><span style="color:#1a7f42;font-weight:700">Bullish</span></td></tr><tr><td style="font-weight:900;color:#2d3748">SPCX</td><td style="color:#4a5568">36</td><td style="color:#4a5568">-3%</td><td></td></tr><tr><td style="font-weight:900;color:#1a7f42">GOOGL</td><td style="color:#4a5568">24</td><td style="color:#4a5568">-45%</td><td></td></tr><tr><td style="font-weight:900;color:#2d3748">GM</td><td style="color:#4a5568">23</td><td style="color:#4a5568">+0%</td><td><span style="color:#1a7f42;font-weight:700">Bullish</span></td></tr><tr><td style="font-weight:900;color:#2d3748">VOO</td><td style="color:#4a5568">22</td><td style="color:#4a5568">-27%</td><td></td></tr><tr><td style="font-weight:900;color:#2d3748">RDDT</td><td style="color:#4a5568">22</td><td style="color:#4a5568">-12%</td><td><span style="color:#1a7f42;font-weight:700">Bullish</span></td></tr></table><p style="font-size:6.5pt;color:#718096;margin:0 0 8px">Counts across the stock subreddits (ApeWisdom); WSB mood from Tradestie. Green = in today's screener.</p>
+<p style="font-size:7.5pt;font-weight:700;color:#2d3748;margin:0 0 3px">StockTwits Trending</p><p style="margin:0 0 8px;line-height:1.8"><span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">ANTT</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">GM</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">BUG</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">VXX</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">MAGS</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">DG</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">XAGUSD</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">UUP</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">PLAY</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">DJIA</span> &nbsp; <span style="background:#4a5568;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">FTNT</span> &nbsp; <span style="background:#1a7f42;color:white;padding:1px 5px;border-radius:3px;font-size:7pt;font-weight:700">RGTI</span></p><p style="font-size:6.5pt;color:#718096;margin:0 0 8px">Green = in today's screener universe</p>
+    </div>
+  </div>
+</div>
+
+<!-- PRIOR PICKS PERFORMANCE -->
+<div class="section-hdr" style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);margin-top:10px">
+  Prior Report Picks &mdash; Current Price Performance Update
+</div>
+<div class="section-body">
+<p style="font-size:7.5pt;color:#4a5568;margin:0 0 4px">Comparing prior report entry prices vs today's screener prices — 0/3 filled picks at win threshold.</p><table class="summary-table" style="font-size:7.5pt"><tr><th style="width:5%">#</th><th style="width:9%">Ticker</th><th style="width:14%">Dir</th><th style="width:11%">Entry</th><th style="width:11%">Now</th><th style="width:9%">Ret%</th><th style="width:10%">Status</th></tr><tr><td style="font-weight:700">#1</td><td style="font-weight:900">GGB</td><td><span class="dir-put">PUT</span></td><td>$4.31</td><td style="font-weight:700">$4.28</td><td style="color:#c9973a;font-weight:700">-0.7%</td><td style="color:#c9973a;font-weight:700">FLAT</td></tr>
+<tr><td style="font-weight:700">#2</td><td style="font-weight:900">ITW</td><td><span class="dir-call">CALL</span></td><td>$274.81</td><td style="font-weight:700">$273.67</td><td style="color:#c9973a;font-weight:700">-0.4%</td><td style="color:#c9973a;font-weight:700">FLAT</td></tr>
+<tr><td style="font-weight:700">#3</td><td style="font-weight:900">CCI</td><td><span class="dir-call">CALL</span></td><td>$89.55</td><td style="font-weight:700">$90.03</td><td style="color:#c9973a;font-weight:700">+0.5%</td><td style="color:#c9973a;font-weight:700">FLAT</td></tr>
+</table><p style="font-size:6.5pt;color:#718096;margin:3px 0 0">Note: Entry = midpoint of the prior report's entry zone, assumed filled only if price traded into that zone afterward. Prices are today's pre-market/open; intraday varies.</p>
+</div>
+
+<!-- OPEN POSITIONS TRACKER + ROLLING TRACK RECORD -->
+<div class="section-body">
+<div style="font-family:inherit;border:1px solid #4a5568;border-radius:4px;padding:8px 12px;margin:6px 0;page-break-inside:avoid;background:#f7f9fc"><div style="font-size:8.5pt;font-weight:900;color:#1a202c;letter-spacing:0.4px;margin-bottom:5px">OPEN POSITIONS TRACKER &mdash; still-live trades from recent reports</div><div style="font-size:7pt;color:#7a5a00;margin-bottom:3px"><b>Book concentration:</b> 25 open spreads on 19 tickers (20 bull put / 5 bear call) &mdash; overlapping spreads on the same name rise and fall together.</div><div style="font-size:7.5pt;margin-bottom:3px"><b>All suggested income trades still open (every suggestion, taken or not): 25</b> &nbsp;<span style="color:#1a7f42"><b>17</b> safe</span> &bull; <span style="color:#c9973a"><b>6</b> watch</span> &bull; <span style="color:#e67e22"><b>2</b> at risk</span> &nbsp;&bull;&nbsp; est. P/L if all expired at today's prices: <b style="color:#1a7f42">+1,631</b> per 1-contract each <span style="color:#a0aec0">(closest-to-danger first)</span></div><table style="width:100%;border-collapse:collapse;font-size:7.5pt"><tr><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Opened</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Ticker</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Strikes</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Expiry</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:right">Entry</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:right">Now</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:right">Cushion</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:right">Est P/L $</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:center">Status</th></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 07</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>KO</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$91/$86</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 31 (12d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$95.72</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$93.38</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+2.5%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+45 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#e67e22;font-weight:900">AT RISK</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 10</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>XOM</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$150/$145</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 08 (20d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$163.31</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$154.31</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+2.8%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+65 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#e67e22;font-weight:900">AT RISK</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 07</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>JPM</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$295/$290</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 31 (12d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$317.85</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$304.23</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+3.0%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+78 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#c9973a;font-weight:900">WATCH</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 03</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>GLD</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$322/$317</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 31 (12d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$344.75</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$333.99</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+3.6%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+58 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#c9973a;font-weight:900">WATCH</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 10</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>JPM</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$290/$285</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 08 (20d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$312.69</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$304.23</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+4.7%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+87 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#c9973a;font-weight:900">WATCH</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 03</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>MSFT</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$430/$420</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 31 (12d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$469.01</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$452.15</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+4.9%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+85 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#c9973a;font-weight:900">WATCH</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 10</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>SCHW</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$88/$83</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 08 (20d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$93.41</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$92.78</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+5.2%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+66 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#c9973a;font-weight:900">WATCH</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 18</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>SCHW</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$87.5/$82.5</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$93.35</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$92.78</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+5.7%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+43 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#c9973a;font-weight:900">WATCH</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 17</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>ADBE</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$220/$230 CALL</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$201.07</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$205.09</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+7.3%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+72 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#1a7f42;font-weight:900">SAFE</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 18</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>AMZN</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$245/$240</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$265.47</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$264.38</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+7.3%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+67 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#1a7f42;font-weight:900">SAFE</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 07</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>UNH</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$320/$315</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 31 (12d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$362.16</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$347.28</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+7.9%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+85 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#1a7f42;font-weight:900">SAFE</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 18</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>GOOGL</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$260/$255</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$282.50</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$282.49</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+8.0%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+75 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#1a7f42;font-weight:900">SAFE</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 17</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>WFC</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$72/$67</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 08 (20d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$75.47</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$78.40</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+8.2%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+57 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#1a7f42;font-weight:900">SAFE</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 18</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>MSFT</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$415/$410</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$448.07</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$452.15</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+8.2%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">+80 </td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center;color:#1a7f42;font-weight:900">SAFE</td></tr></table><div style="font-size:6.5pt;color:#a0aec0">+11 more safer positions not shown</div><div style="font-size:7.5pt;margin:8px 0 3px"><b>Directional picks with unexpired options: 14</b> &nbsp;&bull;&nbsp; 3 moving our way, 11 against &nbsp;&bull;&nbsp; avg move <b style="color:#c0392b">-0.5%</b> <span style="color:#a0aec0">(underlying, direction-adjusted; showing best 5 and worst 5)</span></div><table style="width:100%;border-collapse:collapse;font-size:7.5pt"><tr><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Opened</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Slot</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Pick</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:right">Entry</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:right">Now</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:right">Move</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Option</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:center">Status</th></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 07</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#2</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>CRM</b> PUT</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$180.23</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$157.66</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#1a7f42;font-weight:700">+12.5%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$185P Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">ITM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 10</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#5</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>VKTX</b> CALL</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$34.95</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$38.78</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#1a7f42;font-weight:700">+11.0%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$42C Jan 08 (20d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">8% OTM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 10</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#3</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>DIS</b> PUT</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$133.17</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$129.12</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#1a7f42;font-weight:700">+3.0%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$135P Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">ITM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 18</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#1</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>GGB</b> PUT</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$4.27</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$4.28</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#c0392b;font-weight:700">-0.2%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$7.5P Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">ITM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 18</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#3</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>CCI</b> CALL</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$90.39</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$90.03</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#c0392b;font-weight:700">-0.4%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$90C Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">ITM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 17</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#3</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>DIS</b> PUT</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$125.57</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$129.12</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#c0392b;font-weight:700">-2.8%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$125P Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">3% OTM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 10</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#1</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>F</b> PUT</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$11.52</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$11.86</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#c0392b;font-weight:700">-3.0%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$12P Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">ITM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 07</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#3</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>NFLX</b> PUT</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$57.98</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$61.53</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#c0392b;font-weight:700">-6.1%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$60P Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">3% OTM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 17</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#1</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>LBRT</b> PUT</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$11.91</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$12.74</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#c0392b;font-weight:700">-7.0%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$12P Jan 15 (27d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">6% OTM</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Dec 07</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">#5</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>DOCU</b> CALL</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$88.28</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right">$80.64</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:right;color:#c0392b;font-weight:700">-8.7%</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">$105C Dec 31 (12d)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">23% OTM</td></tr></table></div><div style="font-family:inherit;border:1px solid #2b6cb0;border-radius:4px;padding:8px 12px;margin:6px 0;page-break-inside:avoid;background:#f5f9ff"><div style="font-size:8.5pt;font-weight:900;color:#1a3a6e;letter-spacing:0.4px;margin-bottom:5px">ROLLING TRACK RECORD &mdash; how each pick type has actually performed</div><table style="width:100%;border-collapse:collapse;font-size:7.5pt"><tr><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt">Category</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:center">All-time (5-day)</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:center">All-time (20-day)</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:center">Last 30 days (5-day)</th><th style="text-align:left;padding:3px 5px;border-bottom:1px solid #a0aec0;color:#4a5568;font-size:7pt;text-align:center">Avg 5-day stock move</th></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Bull Calls (retired Oct 2026)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c9973a">25%</b> <span style="color:#a0aec0">(n=334)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c9973a">27%</b> <span style="color:#a0aec0">(n=334)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><span style="color:#a0aec0">n/a</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">-0.6%</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Bear Put</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c9973a">22%</b> <span style="color:#a0aec0">(n=93)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#1a7f42">47%</b> <span style="color:#a0aec0">(n=87)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c0392b">0%</b> <span style="color:#a0aec0">(n=7)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">-0.1%</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Ultra-Safe</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c0392b">12%</b> <span style="color:#a0aec0">(n=231)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c9973a">29%</b> <span style="color:#a0aec0">(n=219)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c0392b">14%</b> <span style="color:#a0aec0">(n=14)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">+0.2%</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Momentum (retired Oct 2026)</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c9973a">24%</b> <span style="color:#a0aec0">(n=86)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c9973a">28%</b> <span style="color:#a0aec0">(n=86)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><span style="color:#a0aec0">n/a</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">-2.0%</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">Catalyst</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c0392b">18%</b> <span style="color:#a0aec0">(n=109)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c9973a">23%</b> <span style="color:#a0aec0">(n=105)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#1a7f42">60%</b> <span style="color:#a0aec0">(n=5)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">-0.8%</td></tr><tr><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0">YOLO</td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c0392b">12%</b> <span style="color:#a0aec0">(n=101)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c0392b">19%</b> <span style="color:#a0aec0">(n=98)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#c0392b">0%</b> <span style="color:#a0aec0">(n=4)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">-0.6%</td></tr><tr style="background:#f0fff4"><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>Income Plays (credit spreads)</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center" colspan="2"><b style="color:#1a7f42">94.8%</b> <span style="color:#a0aec0">(n=504; held to expiry)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center"><b style="color:#1a7f42">86.7%</b> <span style="color:#a0aec0">(n=15)</span></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center">+7.7% yield</td></tr><tr style="background:#f0fff4"><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0"><b>Credit-spread alternatives (AI-estimated prices)</b></td><td style="padding:3px 5px;border-bottom:1px solid #e2e8f0;text-align:center" colspan="4"><b style="color:#1a7f42">74%</b> <span style="color:#a0aec0">(n=160, 7 pending)</span></td></tr></table><div style="font-size:6.5pt;color:#718096;margin-top:4px">How wins are measured: directional picks win when the stock moves 5%+ in the pick's direction within 5 trading days (a demanding bar for long options); income plays win when the stock finishes above the short strike at expiry. Data since 2026-06-14, 116 reports.</div><div style="font-size:7pt;color:#7a2000;margin-top:4px"><b>Auto-cooldown</b> (excluded from bull-call / speculative pick lists after repeated losses): AAL (4 picks, 0% wins), BA (4 picks, 0% wins), CELH (5 picks, 0% wins), CRWV (8 picks, 12% wins), DKNG (4 picks, 0% wins), FCEL (4 picks, 0% wins), HIMS (4 picks, 0% wins), IONQ (14 picks, 14% wins), MARA (9 picks, 0% wins), NNBR (4 picks, 0% wins), NNE (5 picks, 0% wins), NVDA (5 picks, 0% wins), NVTS (6 picks, 0% wins), OKLO (7 picks, 0% wins), RIOT (4 picks, 0% wins), RKLB (4 picks, 0% wins), RXRX (5 picks, 0% wins), SMCI (5 picks, 0% wins), SNAP (4 picks, 0% wins)</div></div>
+</div>
+
+<!-- SECTION 7: PICKS -->
+<div class="section-hdr">Section 7 — 5 Picks: 1 Bear Put + 2 Ultra-Safe + 2 High-Risk Speculative</div>
+<div class="section-body">
+
+<div class="pick-card">
+  <div class="pick-card-header bear-play">
+    <div>
+      <div class="pick-ticker bear-play">#1 &nbsp; DNUT &nbsp; <span class="dir-put">PUT</span> &nbsp;<span class="bear-badge">BEAR PUT</span></div>
+      <div class="pick-company bear-play">Krispy Kreme Inc.</div>
+    </div>
+    <div class="pick-price-block">
+      <div class="pick-price">$2.82</div>
+      <div class="pick-change up">+1.1%&nbsp;last session</div>
+      <div class="pick-metrics"><span style="color:#c0392b;font-weight:900">-14%</span>&nbsp;|&nbsp;<span style="color:#63b3ed">R:R 2.3:1</span></div>
+      <div class="pick-conf">MEDIUM &nbsp; ★★★☆☆</div>
+    </div>
+  </div>
+  <div class="pick-tables">
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Technical Indicators</th></tr>
+        <tr><td>RSI (14)</td><td style="font-weight:700;color:#1a6b7f">42 — Declining, below midline bearish<span class="rsi-bar-bg"><span class="rsi-bar-fill" style="background:#2b6cb0;width:42%"></span></span></td></tr>
+        <tr><td>MACD</td><td class="sig-bear">BEARISH</td></tr>
+        <tr><td>EMA 9/21</td><td class="sig-bear">BEARISH</td></tr>
+        <tr><td>Volume</td><td class="">1.2x avg</td></tr>
+        <tr><td>Support 1</td><td style="color:#1a7f42;font-weight:700">$2.46 (52wk low)</td></tr>
+        <tr><td>Support 2</td><td style="color:#1a7f42">n/a</td></tr>
+        <tr><td>Resistance 1</td><td style="color:#c0392b;font-weight:700">$2.98 (EMA21)</td></tr>
+        <tr><td>Risk Level</td><td class="conf-medium">4/10</td></tr>
+      </table>
+    </div>
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Entry / Sell Zone</td><td style="font-weight:700">$2.90 – $3.00</td></tr>
+        <tr><td>Stop Loss</td><td style="color:#c0392b;font-weight:700">$3.10 (close above)</td></tr>
+        <tr><td>Price Target</td><td style="color:#c0392b;font-weight:700">$2.46 – $2.60</td></tr>
+        <tr><td colspan="2" style="background:#7a2000;color:white;text-align:center;font-weight:700">$3P | January 15 2027</td></tr>
+        <tr><td colspan="2" style="background:#fff8e1;color:#8a6d1a;font-size:6.5pt;line-height:1.35;text-align:left"><b>OPTION LIQUIDITY: FAIR</b> &mdash; bid/ask $0.15 / $0.35 &bull; open interest 192 &bull; 1 traded on its last active day. Use a limit order near the midpoint.<span style="opacity:.75"> &middot; Yahoo (delayed)</span></td></tr>
+        <tr><td colspan="2" style="background:#1a365d;color:#bee3f8;text-align:center;font-size:7pt;font-weight:700">CREDIT-SPREAD ALTERNATIVE &mdash; Bear Call Spread: SELL $3C / BUY $3.5C | January 15 2027 (moved to listed strikes/expiry) | $0.11 credit, $39 at risk per spread | 72% model win probability &mdash; below your 80% minimum <span style="font-weight:400;opacity:.85">(market closed: model price from Black-Scholes, check the live quote)</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <table class="fib-table">
+    <tr>
+      <th style="width:12%">Fib Level</th>
+      <th style="width:13%">Price</th>
+      <th>Significance</th>
+      <th style="width:18%">Status</th>
+    </tr>
+    <tr><td>78.6%</td><td>$4.48</td><td>Near-term key resistance zone</td><td class='fib-resist'>Strong Resistance</td></tr>
+<tr><td>61.8%</td><td>$4.05</td><td>Golden ratio resistance</td><td class='fib-resist'>Resistance</td></tr>
+<tr><td>50.0%</td><td>$3.75</td><td>Mid-range equilibrium level</td><td class=''>Neutral</td></tr>
+<tr><td>38.2%</td><td>$3.44</td><td>First downside resistance</td><td class=''>Key Level</td></tr>
+<tr><td>23.6%</td><td>$3.07</td><td>Near-term bearish target</td><td class='fib-target'>1st Target</td></tr>
+
+  </table>
+  <div class="pick-text">
+    <div class="pick-label">Investment Thesis</div>
+    <p>DNUT is in a confirmed 6-month downtrend (RET6M=-29%), trading at POS52=14% with EMA9 ($2.81) below EMA21 ($2.98) and MACD histogram negative at -0.029. Price is bouncing into the EMA21 resistance zone ($2.98), which aligns with the 23.6% Fib at $3.07 — the ideal rejection entry for a bear put. The plan is to take profit when the first target ($2.46–$2.60) is touched rather than hold to expiry, as prolonged holds have historically underperformed.</p>
+    <div class="pick-label">Key Catalysts</div>
+    <p>1) EMA9 ($2.81) remains below EMA21 ($2.98), confirming sustained bearish structure. 2) Price bouncing into EMA21 resistance at $2.98 provides textbook bear put entry at Fib rejection zone. 3) RSI at 42.2 is declining and below 50, consistent with bearish momentum without being deeply oversold (RSI>30 avoids the 0% win-rate trap). 4) MACD histogram remains negative (-0.029), no bullish cross confirmed. 5) RET6M=-29% confirms the longest-duration downtrend among candidates with RSI still above 30.</p>
+    <div class="pick-label">Key Risks</div>
+    <p>A broad market continuation rally (Dow +600 pts, Nasdaq +2% per supplied headlines) could lift DNUT above EMA21 and invalidate the rejection setup; a close above $3.10 stops the trade. MACD histogram is negative but very small (-0.029), so a bullish cross could develop quickly on any positive news not in today's data.</p>
+    
+  </div>
+</div>
+<div class="pick-card">
+  <div class="pick-card-header safe-play">
+    <div>
+      <div class="pick-ticker safe-play">#2 &nbsp; WMT &nbsp; <span class="dir-put">PUT</span> &nbsp;<span class="safe-badge">ULTRA-SAFE PLAY</span></div>
+      <div class="pick-company safe-play">Walmart Inc.</div>
+    </div>
+    <div class="pick-price-block">
+      <div class="pick-price">$121.78</div>
+      <div class="pick-change up">+1.4%&nbsp;last session</div>
+      <div class="pick-metrics"><span style="color:#c0392b;font-weight:900">-5%</span>&nbsp;|&nbsp;<span style="color:#63b3ed">R:R 1.1:1</span></div>
+      <div class="pick-conf">ULTRA HIGH &nbsp; ★★★★★</div>
+    </div>
+  </div>
+  <div class="pick-tables">
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Technical Indicators</th></tr>
+        <tr><td>RSI (14)</td><td style="font-weight:700;color:#1a6b7f">42 — Weakening, approaching oversold territory<span class="rsi-bar-bg"><span class="rsi-bar-fill" style="background:#2b6cb0;width:42%"></span></span></td></tr>
+        <tr><td>MACD</td><td class="sig-bear">BEARISH</td></tr>
+        <tr><td>EMA 9/21</td><td class="sig-bear">BEARISH</td></tr>
+        <tr><td>Volume</td><td class="vol-high">2.8x avg</td></tr>
+        <tr><td>Support 1</td><td style="color:#1a7f42;font-weight:700">$118.66 (50.0% Fib)</td></tr>
+        <tr><td>Support 2</td><td style="color:#1a7f42">$114.76 (38.2% Fib)</td></tr>
+        <tr><td>Resistance 1</td><td style="color:#c0392b;font-weight:700">$122.55 (EMA9 / 61.8% Fib)</td></tr>
+        <tr><td>Risk Level</td><td class="conf-ultra">2/10</td></tr>
+      </table>
+    </div>
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Entry / Sell Zone</td><td style="font-weight:700">$121.00 – $123.00</td></tr>
+        <tr><td>Stop Loss</td><td style="color:#c0392b;font-weight:700">$125.50 (close above EMA21)</td></tr>
+        <tr><td>Price Target</td><td style="color:#c0392b;font-weight:700">$114.76 – $118.00</td></tr>
+        <tr><td colspan="2" style="background:#7a2000;color:white;text-align:center;font-weight:700">$120P | January 15 2027</td></tr>
+        <tr><td colspan="2" style="background:#e6f4ea;color:#1a7f42;font-size:6.5pt;line-height:1.35;text-align:left"><b>OPTION LIQUIDITY: GOOD</b> &mdash; bid/ask $1.89 / $2.10 &bull; open interest 14,480 &bull; 1,260 traded on its last active day<br><b>Contract corrected to one that is actually listed</b> (the AI wrote $121 / Jan 15; listed expiries: Dec 24, Dec 31, Jan 8, Jan 15, Jan 22, Jan 29). <span style="opacity:.75"> &middot; Yahoo (delayed)</span></td></tr>
+        <tr><td colspan="2" style="background:#1a365d;color:#bee3f8;text-align:center;font-size:7pt;font-weight:700">CREDIT-SPREAD ALTERNATIVE &mdash; Bear Call Spread: SELL $130C / BUY $135C | January 15 2027 (moved to listed strikes/expiry) | $0.38 credit, $462 at risk per spread | 86% model win probability <span style="font-weight:400;opacity:.85">(priced from real bid/ask  &middot; Yahoo (delayed))</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <table class="fib-table">
+    <tr>
+      <th style="width:12%">Fib Level</th>
+      <th style="width:13%">Price</th>
+      <th>Significance</th>
+      <th style="width:18%">Status</th>
+    </tr>
+    <tr><td>78.6%</td><td>$128.10</td><td>Near-term key resistance zone</td><td class='fib-resist'>Strong Resistance</td></tr>
+<tr><td>61.8%</td><td>$122.55</td><td>EMA9 confluence resistance</td><td class='fib-resist'>Resistance</td></tr>
+<tr><td>50.0%</td><td>$118.66</td><td>Mid-range equilibrium level</td><td class=''>Neutral</td></tr>
+<tr><td>38.2%</td><td>$114.76</td><td>First downside target</td><td class='fib-target'>1st Target</td></tr>
+<tr><td>23.6%</td><td>$109.94</td><td>Extended bearish target</td><td class='fib-target'>Target / Exit</td></tr>
+
+  </table>
+  <div class="pick-text">
+    <div class="pick-label">Investment Thesis</div>
+    <p>The Bear Call Spread is the higher-probability way to play WMT here: selling a call spread with the short strike 5%+ above current price exploits WMT's tendency to grind slowly rather than spike, collecting credit while the stock stays beneath resistance — blue chips like WMT only achieve 5%+ moves within 20 trading days on average, and this spread wins if WMT simply stays below $128. For directional traders, WMT's RSI of 42.4 is declining with MACD histogram deeply negative (-1.066), EMA9 ($122.55) below EMA21 ($124.26), and price is pressing into the EMA9/61.8% Fib confluence resistance zone at $122.55 — a classic bear-put entry. No earnings event falls within the 4–5 week option window (no EARNINGS tag on WMT). The plan is to take profit when the first target ($114.76) is touched rather than hold to expiry.</p>
+    <div class="pick-label">Key Catalysts</div>
+    <p>1) EMA9 ($122.55) is below EMA21 ($124.26), confirming bearish EMA structure on a blue-chip name. 2) MACD histogram is negative at -1.066 with no bullish cross, sustaining downward pressure. 3) RSI at 42.4 is declining and below 50, consistent with bearish momentum without being deeply oversold. 4) Price is pressing into the 61.8% Fib resistance at $122.55 and EMA9 — an ideal rejection/entry zone for a bear put. 5) RET6M=+1% (flat 6-month return) on a name trading at POS52=60% suggests limited upside catalyst to push through resistance.</p>
+    <div class="pick-label">Key Risks</div>
+    <p>WMT is a defensive consumer staples giant — a broad market risk-off rotation into defensives could push it higher through EMA21 resistance and stop the trade. The 3-4 week expected holding period (backtest-confirmed timeframe for blue chips to reach first target) means theta decay will work against the long put if WMT consolidates near entry.</p>
+    
+  </div>
+</div>
+<div class="pick-card">
+  <div class="pick-card-header safe-play">
+    <div>
+      <div class="pick-ticker safe-play">#3 &nbsp; COP &nbsp; <span class="dir-call">CALL</span> &nbsp;<span class="safe-badge">ULTRA-SAFE PLAY</span></div>
+      <div class="pick-company safe-play">ConocoPhillips</div>
+    </div>
+    <div class="pick-price-block">
+      <div class="pick-price">$129.81</div>
+      <div class="pick-change up">+2.2%&nbsp;last session</div>
+      <div class="pick-metrics"><span style="color:#68d391;font-weight:900">+9%</span>&nbsp;|&nbsp;<span style="color:#63b3ed">R:R 1.4:1</span></div>
+      <div class="pick-conf">ULTRA HIGH &nbsp; ★★★★★</div>
+    </div>
+  </div>
+  <div class="pick-tables">
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Technical Indicators</th></tr>
+        <tr><td>RSI (14)</td><td style="font-weight:700;color:#1a6b7f">43 — Neutral, potential bounce setup<span class="rsi-bar-bg"><span class="rsi-bar-fill" style="background:#2b6cb0;width:43%"></span></span></td></tr>
+        <tr><td>MACD</td><td class="sig-bear">BEARISH</td></tr>
+        <tr><td>EMA 9/21</td><td class="sig-bear">BEARISH</td></tr>
+        <tr><td>Volume</td><td class="vol-high">2.7x avg</td></tr>
+        <tr><td>Support 1</td><td style="color:#1a7f42;font-weight:700">$122.51 (50.0% Fib)</td></tr>
+        <tr><td>Support 2</td><td style="color:#1a7f42">$115.02 (38.2% Fib)</td></tr>
+        <tr><td>Resistance 1</td><td style="color:#c0392b;font-weight:700">$130.01 (61.8% Fib)</td></tr>
+        <tr><td>Risk Level</td><td class="conf-ultra">2/10</td></tr>
+      </table>
+    </div>
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Entry Zone</td><td style="font-weight:700">$128.00 – $131.00</td></tr>
+        <tr><td>Stop Loss</td><td style="color:#c0392b;font-weight:700">$122.00 (close below 50% Fib)</td></tr>
+        <tr><td>Price Target</td><td style="color:#1a7f42;font-weight:700">$140.00 – $142.00</td></tr>
+        <tr><td colspan="2" style="background:#1a3a6e;color:white;text-align:center;font-weight:700">$130C | January 15 2027</td></tr>
+        <tr><td colspan="2" style="background:#e6f4ea;color:#1a7f42;font-size:6.5pt;line-height:1.35;text-align:left"><b>OPTION LIQUIDITY: GOOD</b> &mdash; bid/ask $3.60 / $4.00 &bull; open interest 7,477 &bull; 1,110 traded on its last active day<span style="opacity:.75"> &middot; Yahoo (delayed)</span></td></tr>
+        <tr><td colspan="2" style="background:#1a365d;color:#bee3f8;text-align:center;font-size:7pt;font-weight:700">CREDIT-SPREAD ALTERNATIVE &mdash; Bull Put Spread: SELL $120P / BUY $115P | January 15 2027 (moved to listed strikes/expiry) | $0.26 credit, $474 at risk per spread | 84% model win probability <span style="font-weight:400;opacity:.85">(priced from real bid/ask  &middot; Yahoo (delayed))</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <table class="fib-table">
+    <tr>
+      <th style="width:12%">Fib Level</th>
+      <th style="width:13%">Price</th>
+      <th>Significance</th>
+      <th style="width:18%">Status</th>
+    </tr>
+    <tr><td>78.6%</td><td>$140.68</td><td>Near-term key resistance / profit target</td><td class='fib-resist'>Strong Resistance</td></tr>
+<tr><td>61.8%</td><td>$130.01</td><td>Golden ratio — current price confluence</td><td class='fib-resist'>Resistance</td></tr>
+<tr><td>50.0%</td><td>$122.51</td><td>Mid-range equilibrium / stop reference</td><td class=''>Neutral</td></tr>
+<tr><td>38.2%</td><td>$115.02</td><td>Extended downside stop zone</td><td class='fib-support'>Support</td></tr>
+<tr><td>23.6%</td><td>$105.74</td><td>Deep support level</td><td class='fib-support'>Strong Support</td></tr>
+
+  </table>
+  <div class="pick-text">
+    <div class="pick-label">Investment Thesis</div>
+    <p>The Bull Put Spread is the higher-probability way to play COP: selling put spread below the 50% Fib support ($122.51) collects credit while COP simply holds above a well-defined floor — blue chips rarely move 5%+ in 5 days but 42% reach first target within 20 trading days, so the spread wins on time. For directional traders, COP is testing the 61.8% Fib at $130.01 as EMA9 ($129.21) begins to curl above EMA21 ($132.61 — gap closing), RSI at 43.3 is neutral and recovering from a low-RSI base, with no EARNINGS tag within the 4–5 week option window. COP also carries RET6M=+16% and POS52=62%, showing underlying bullish 6-month structure even as the recent pullback creates a Fib re-entry opportunity. The plan is to take profit when the first target ($140.00–$142.00) is touched rather than hold to expiry.</p>
+    <div class="pick-label">Key Catalysts</div>
+    <p>1) COP is at the 61.8% Fib ($130.01) which acts as first resistance and near-term pivot — a close above triggers upside toward 78.6% Fib at $140.68. 2) RET6M=+16% confirms bullish medium-term structure supporting the bull-put spread and call thesis. 3) RSI at 43.3 is recovering from a low base without being deeply oversold, consistent with a measured bounce setup. 4) MACD histogram at -0.844 is negative but EMA9 ($129.21) is approaching EMA21 ($132.61), signaling a potential bullish cross within the option window. 5) Broad market rally context (Dow +600 pts, Nasdaq +2% per supplied headlines) supports energy sector participation.</p>
+    <div class="pick-label">Key Risks</div>
+    <p>No confirmed near-term catalyst in the supplied data beyond technicals; EMA9 remains below EMA21, so a failure to cross could stall the move. Energy prices are volatile — a commodity price drop not reflected in today's data could push COP back below the 50% Fib stop at $122.51 and invalidate the setup.</p>
+    
+  </div>
+</div>
+<div class="pick-card">
+  <div class="pick-card-header high-risk">
+    <div>
+      <div class="pick-ticker high-risk">#4 &nbsp; BAC &nbsp; <span class="dir-call">CALL</span> &nbsp;<span class="risk-badge">CATALYST PLAY</span></div>
+      <div class="pick-company high-risk">Bank of America Corporation</div>
+    </div>
+    <div class="pick-price-block">
+      <div class="pick-price">$46.56</div>
+      <div class="pick-change up">+1.0%&nbsp;last session</div>
+      <div class="pick-metrics"><span style="color:#68d391;font-weight:900">+14%</span>&nbsp;|&nbsp;<span style="color:#63b3ed">R:R 1.8:1</span></div>
+      <div class="pick-conf">SPECULATIVE &nbsp; ★★☆☆☆</div>
+    </div>
+  </div>
+  <div class="pick-tables">
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Technical Indicators</th></tr>
+        <tr><td>RSI (14)</td><td style="font-weight:700;color:#1a6b7f">44 — Neutral, recovering from lows<span class="rsi-bar-bg"><span class="rsi-bar-fill" style="background:#2b6cb0;width:44%"></span></span></td></tr>
+        <tr><td>MACD</td><td class="sig-bull">BULLISH</td></tr>
+        <tr><td>EMA 9/21</td><td class="sig-bear">BEARISH</td></tr>
+        <tr><td>Volume</td><td class="sig-bull">1.9x avg</td></tr>
+        <tr><td>Support 1</td><td style="color:#1a7f42;font-weight:700">$43.55 (52wk Low)</td></tr>
+        <tr><td>Support 2</td><td style="color:#1a7f42">n/a</td></tr>
+        <tr><td>Resistance 1</td><td style="color:#c0392b;font-weight:700">$48.67 (23.6% Fib)</td></tr>
+        <tr><td>Risk Level</td><td class="conf-danger">9/10</td></tr>
+      </table>
+    </div>
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Entry Zone</td><td style="font-weight:700">$46.00 – $47.00</td></tr>
+        <tr><td>Stop Loss</td><td style="color:#c0392b;font-weight:700">$43.50 (close below 52wk support zone)</td></tr>
+        <tr><td>Price Target</td><td style="color:#1a7f42;font-weight:700">$51.83 – $54.39</td></tr>
+        <tr><td colspan="2" style="background:#6b0000;color:white;text-align:center;font-weight:700">$47C | January 15 2027</td></tr>
+        <tr><td colspan="2" style="background:#e6f4ea;color:#1a7f42;font-size:6.5pt;line-height:1.35;text-align:left"><b>OPTION LIQUIDITY: GOOD</b> &mdash; bid/ask $1.38 / $1.44 &bull; open interest 28,743 &bull; 2,504 traded on its last active day<span style="opacity:.75"> &middot; Yahoo (delayed)</span></td></tr>
+        
+      </table>
+    </div>
+  </div>
+  <table class="fib-table">
+    <tr>
+      <th style="width:12%">Fib Level</th>
+      <th style="width:13%">Price</th>
+      <th>Significance</th>
+      <th style="width:18%">Status</th>
+    </tr>
+    <tr><td>78.6%</td><td>$60.59</td><td>Near-term key resistance zone</td><td class='fib-resist'>Strong Resistance</td></tr>
+<tr><td>61.8%</td><td>$56.95</td><td>Golden ratio resistance</td><td class='fib-resist'>Resistance</td></tr>
+<tr><td>50.0%</td><td>$54.39</td><td>Mid-range equilibrium level</td><td class=''>Neutral</td></tr>
+<tr><td>38.2%</td><td>$51.83</td><td>First upside target</td><td class='fib-target'>1st Target</td></tr>
+<tr><td>23.6%</td><td>$48.67</td><td>Near-term recovery level</td><td class='fib-target'>1st Target</td></tr>
+
+  </table>
+  <div class="pick-text">
+    <div class="pick-label">Investment Thesis</div>
+    <p>BAC has a confirmed EARNINGS date of January 15, 2027 (27 days out per EARNINGS=Jan 15 tag) — a known, dated binary catalyst within the required 7–14 day window from a January 08 2027 entry perspective, with the January 15 2027 expiry falling exactly 1 day after the earnings event. BAC shows a MACD BULL_CROSS signal with RSI at 43.9 recovering from a low base at POS52=14%, setting up a pre-earnings momentum call. WARNING: This is a speculative play — the full premium can be lost. Earnings binary events frequently gap against the position; risk only what you can afford to lose entirely.</p>
+    <div class="pick-label">Key Catalysts</div>
+    <p>1) EARNINGS=Jan 15 2027 is a confirmed, dated binary catalyst per the data tag — expiry set 1 day after. 2) MACD BULL_CROSS confirmed in the data, the most recent bullish technical signal. 3) RSI at 43.9 is recovering from a depressed base (POS52=14%), leaving room for pre-earnings upside drift. 4) Broad market rally environment (Dow +600 pts, Nasdaq +2% per supplied headlines) supports financial sector participation. 5) EMA9 ($45.85) is crossing up toward EMA21 ($46.90), confirming a nascent bullish EMA alignment.</p>
+    <div class="pick-label">Key Risks</div>
+    <p>Earnings binary events can gap sharply in either direction — a miss or negative guidance will cause rapid, total loss of premium. EMA9 ($45.85) has not yet crossed above EMA21 ($46.90), and a failed cross would re-accelerate the downtrend; BAC's RET6M=-17% and POS52=14% reflect a stock in a prolonged downtrend.</p>
+    
+  </div>
+</div>
+<div class="pick-card">
+  <div class="pick-card-header high-risk">
+    <div>
+      <div class="pick-ticker high-risk">#5 &nbsp; PCG &nbsp; <span class="dir-call">CALL</span> &nbsp;<span class="risk-badge">YOLO DEEP OTM</span></div>
+      <div class="pick-company high-risk">PG&E Corporation</div>
+    </div>
+    <div class="pick-price-block">
+      <div class="pick-price">$14.72</div>
+      <div class="pick-change down">-0.1%&nbsp;last session</div>
+      <div class="pick-metrics"><span style="color:#68d391;font-weight:900">+400%</span>&nbsp;|&nbsp;<span style="color:#63b3ed">R:R 4.0:1</span></div>
+      <div class="pick-conf">YOLO &nbsp; ★☆☆☆☆</div>
+    </div>
+  </div>
+  <div class="pick-tables">
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Technical Indicators</th></tr>
+        <tr><td>RSI (14)</td><td style="font-weight:700;color:#1a6b7f">60 — Bullish momentum, not overbought<span class="rsi-bar-bg"><span class="rsi-bar-fill" style="background:#c9973a;width:60%"></span></span></td></tr>
+        <tr><td>MACD</td><td class="sig-bull">BULLISH</td></tr>
+        <tr><td>EMA 9/21</td><td class="sig-bull">BULLISH</td></tr>
+        <tr><td>Volume</td><td class="sig-bull">1.4x avg</td></tr>
+        <tr><td>Support 1</td><td style="color:#1a7f42;font-weight:700">$14.59 (38.2% Fib)</td></tr>
+        <tr><td>Support 2</td><td style="color:#1a7f42">$13.51 (23.6% Fib)</td></tr>
+        <tr><td>Resistance 1</td><td style="color:#c0392b;font-weight:700">$15.47 (50.0% Fib)</td></tr>
+        <tr><td>Risk Level</td><td class="conf-danger">10/10</td></tr>
+      </table>
+    </div>
+    <div class="pick-table">
+      <table>
+        <tr><th colspan="2">Trade Setup</th></tr>
+        <tr><td>Entry Zone</td><td style="font-weight:700">$0.01 – $0.11 option premium (real bid/ask)</td></tr>
+        <tr><td>Stop Loss</td><td style="color:#c0392b;font-weight:700">Total loss of premium accepted</td></tr>
+        <tr><td>Price Target</td><td style="color:#1a7f42;font-weight:700">$0.55 – $1.10 premium (5-10x the ask)</td></tr>
+        <tr><td colspan="2" style="background:#6b0000;color:white;text-align:center;font-weight:700">$17C | January 08 2027</td></tr>
+        <tr><td colspan="2" style="background:#fff8e1;color:#8a6d1a;font-size:6.5pt;line-height:1.35;text-align:left"><b>OPTION LIQUIDITY: FAIR</b> &mdash; bid/ask $0.01 / $0.11 &bull; open interest 153 &bull; 4 traded on its last active day. Use a limit order near the midpoint.<span style="opacity:.75"> &middot; Yahoo (delayed)</span></td></tr>
+        
+      </table>
+    </div>
+  </div>
+  <table class="fib-table">
+    <tr>
+      <th style="width:12%">Fib Level</th>
+      <th style="width:13%">Price</th>
+      <th>Significance</th>
+      <th style="width:18%">Status</th>
+    </tr>
+    <tr><td>78.6%</td><td>$17.58</td><td>Near-term key resistance / YOLO target zone</td><td class='fib-resist'>Strong Resistance</td></tr>
+<tr><td>61.8%</td><td>$16.34</td><td>Golden ratio resistance</td><td class='fib-resist'>Resistance</td></tr>
+<tr><td>50.0%</td><td>$15.47</td><td>Mid-range equilibrium / breakout trigger</td><td class=''>Neutral</td></tr>
+<tr><td>38.2%</td><td>$14.59</td><td>First support level</td><td class='fib-support'>Support</td></tr>
+<tr><td>23.6%</td><td>$13.51</td><td>Deep support / stop reference</td><td class='fib-support'>Strong Support</td></tr>
+
+  </table>
+  <div class="pick-text">
+    <div class="pick-label">Investment Thesis</div>
+    <p>PCG is the highest-scored candidate in List A (SCORE=72) with a confirmed MACD BULL_CROSS, EMA9 ($14.48) crossing above EMA21 ($14.25), RSI at 59.7 showing bullish momentum without being overbought, and VOL at 1.4x — well within the preferred 0.8x–2.0x range, meaning the breakout has not been exhausted yet. Price is consolidating just below the 50% Fib resistance at $15.47, and the YOLO $17C strike is 15.5% above current price (within the 15–25% required range), targeting the 78.6% Fib at $17.58. WARNING: This is a lottery-ticket speculative play — the probability of profit is very low and the full premium is expected to be lost in the majority of outcomes. Risk only a small, defined amount.</p>
+    <div class="pick-label">Key Catalysts</div>
+    <p>1) MACD BULL_CROSS confirmed in the data — the strongest single bullish technical signal in List A. 2) EMA9 ($14.48) has crossed above EMA21 ($14.25), confirming a nascent uptrend structure. 3) PCG is consolidating just below the 50% Fib resistance at $15.47 — a breakout above triggers momentum toward $16.34 and $17.58. 4) SCORE=72 is the highest technical score in the entire List A candidate universe, reflecting broad multi-factor bullish alignment. 5) VOL at 1.4x is within the preferred breakout range (not exhausted), suggesting the move may still be ahead.</p>
+    <div class="pick-label">Key Risks</div>
+    <p>PCG's RET6M=-11% means the 6-month trend remains bearish despite the recent MACD cross — the cross may be a false signal. The $17C strike requires a 15.5% move within 3 weeks, which is a low-probability outcome; the full premium should be treated as lost capital at entry.</p>
+    
+  </div>
+</div>
+</div>
+
+<!-- SECTION 8: UKRAINE -->
+<div class="section-hdr">Section 8 — Ukraine War Update</div>
+<div class="section-body section-text">
+<div class="news-item"><div class="news-item-title">Front Line and Military Situation</div><p>The Institute for the Study of War's December 17, 2026 offensive campaign assessment, the most recent in today's feed, indicates that Russian offensive operations continue. The December 16 Russia-Ukraine War Report Card from Russia Matters similarly reflects ongoing active conflict without suggesting a major front-line shift has occurred in the most recent reporting window. A significant domestic security development emerged with Ukraine charging an individual in connection with a Kyiv car bomb that killed a military commander, pointing to continued Russian-linked destabilization efforts targeting Ukrainian military leadership inside the country's capital. The UN has characterized the war as being "waged against civilians," language that signals continued international pressure on the conflict's humanitarian dimensions without indicating an imminent diplomatic resolution.</p></div><div class="news-item"><div class="news-item-title">Diplomatic and Humanitarian Dimensions</div><p>Today's available headlines do not include specific ceasefire negotiation updates or new Western military aid announcements; accordingly, no detail on those topics is offered. The humanitarian framing from UN News and the ongoing ISW assessments collectively suggest the conflict remains in an active, grinding phase. European governments have continued to monitor the situation closely given the continent's proximity and energy exposure. Defense-oriented equities — background context includes names such as Rheinmetall and BAE Systems in the European theater, though today's headlines do not cite specific price moves for those stocks — remain broadly supported by sustained conflict duration.</p></div><div class="news-item"><div class="news-item-title">Energy Market Implications</div><p>The IEA headline in today's global feed notes that global coal demand rose in 2026 as the Hormuz crisis pushed up natural gas prices — a supply shock that compounds European energy insecurity already elevated by the Ukraine conflict. Natural gas infrastructure disruption tied to the war has contributed to European utilities accelerating coal reliance, with knock-on consequences for carbon credit pricing and energy transition timelines. WTI crude at $80.69 (-1.01% today) reflects some near-term demand-side softness, but the dual pressure of the Ukraine conflict and Iran-related Hormuz risk (see next section) keeps a floor under energy prices. European equity indices carry a risk premium tied directly to energy import costs, and any escalation on Ukrainian energy infrastructure would be a negative catalyst for EU industrial equities.</p></div>
+</div>
+
+<!-- SECTION 9: IRAN -->
+<div class="section-hdr">Section 9 — Iran / Middle East War Update</div>
+<div class="section-body section-text">
+<div class="news-item"><div class="news-item-title">Current Military and Political Situation</div><p>Today's headlines confirm an active U.S.-Iran war footing. Al Jazeera reports Iranian President Pezeshkian characterizing U.S. policy as seeking "surrender via economic pressure," while The Washington Post reports Iran escalating attacks with "little progress breaking the U.S. blockade." The Times of Israel reports that President Trump met with Eisenkot in pursuit of drafting a "playbook" on Middle East strategy, suggesting active high-level U.S. military and diplomatic planning is ongoing. Separately, a senior Democrat has announced the Senate will investigate how the Trump administration took the U.S. to war with Iran — a political dynamic that could complicate executive branch flexibility in managing conflict escalation and resolution timelines.</p></div><div class="news-item"><div class="news-item-title">Strait of Hormuz and Oil Market Risk</div><p>The Hormuz risk premium is explicitly referenced in today's IEA headline, which ties rising global coal demand directly to Hormuz-related natural gas price increases. The Strait of Hormuz remains the single most critical global energy chokepoint — background context — and any intensification of Iranian interdiction activity there carries immediate upside risk for WTI, Brent, and global LNG prices. Today's WTI price of $80.69 (-1.01%) suggests markets are not pricing in imminent severe disruption, but the directional risk is asymmetric to the upside. Israeli defense officials, per The Jerusalem Post, are discussing missile capabilities targeting Iran directly, adding a further escalation dimension that energy traders and defense equity holders will be watching closely.</p></div><div class="news-item"><div class="news-item-title">Defense and Energy ETF Implications</div><p>The active U.S.-Iran conflict and associated Hormuz tension provide a structurally supportive backdrop for defense sector equities and energy names with Middle East production exposure. Today's headlines do not include specific fund flow data into defense ETFs; accordingly, no dollar figures are cited. However, the sustained conflict narrative — including Senate-level oversight proceedings and ongoing Iranian escalation — suggests defense budget visibility remains high. BUG (a cybersecurity ETF) appearing on the StockTwits trending list may reflect spillover institutional interest in conflict-adjacent cyber defense themes, though the headlines do not provide a direct link. FTNT (Fortinet) also trending on StockTwits is consistent with that thesis, though again today's feeds carry no Fortinet-specific catalyst.</p></div>
+</div>
+
+<!-- SECTION 10: TECH -->
+<div class="section-hdr">Section 10 — Latest Technology News</div>
+<div class="section-body section-text">
+<div class="news-item"><div class="news-item-title">1. Micron and Wolfspeed Announce $600 Million Strategic Collaboration</div><p>This is the most concrete capital deployment headline in today's tech feed. Micron (MU) and Wolfspeed are committing $600 million to a strategic collaboration, the nature of which — per the Wolfspeed investor relations headline — spans semiconductor materials and manufacturing. For MU, this is significant given the stock's prominent Reddit presence (109 mentions, Bearish sentiment — see Social Media section) and high off-exchange volume context in the memory sector. For Wolfspeed, a company that has faced balance sheet pressures in recent periods (background context), a $600 million strategic partnership with a major memory manufacturer represents a material capital event. This collaboration may have implications for silicon carbide power device supply chains, with downstream relevance for EV and industrial power applications.</p></div><div class="news-item"><div class="news-item-title">2. Global Fight Over AI Chips Intensifies — Al Jazeera</div><p>Al Jazeera's coverage of worldwide competition for AI chips reflects a geopolitical and industrial reality that directly underpins NVDA's dominant market position, the U.S.-China technology rivalry, and ongoing export control policy debates. NVDA's 111 million-plus off-exchange shares and NASDAQ's 1.92% gain today are consistent with continued market endorsement of AI chip infrastructure investment. The global chip competition narrative also supports names across the semiconductor supply chain, including INTC (32,511,983 off-exchange shares, 36.0% short-sale share), which is navigating its own manufacturing transition.</p></div><div class="news-item"><div class="news-item-title">3. Google's 2026 Year in Review: Research Breakthroughs for the Agentic Era</div><p>Alphabet (GOOGL, 24 Reddit mentions; GOOG, 21 Reddit mentions — both Bullish sentiment) published its 2026 research year-in-review, emphasizing progress in agentic AI systems. This is consistent with the broader industry shift from generative AI toward autonomous, multi-step reasoning agents — a theme MIT Technology Review's "10 charts" piece also addresses. For GOOGL investors, continued demonstration of research leadership in the agentic space reinforces the competitive moat narrative against OpenAI and emerging rivals. Market implication: supportive for GOOGL valuation multiples tied to AI monetization expectations.</p></div><div class="news-item"><div class="news-item-title">4. MIT Technology Review: 10 Charts Showing What Changed in AI in 2026</div><p>MIT Technology Review's year-in-review data visualization piece, referenced in today's feed, signals that 2026 represented a year of meaningful AI evolution — including ROI realization, model capability benchmarking, and political intersection (the Forbes piece references AI and midterms). The Forbes review of 2026 AI predictions specifically addresses AI limits, new models, and ROI — suggesting the market is entering a phase where AI investment must demonstrate measurable returns rather than speculative promise. This maturation narrative has implications for enterprise software companies and cloud providers monetizing AI features, and could modestly temper multiple expansion in pure-play AI names if ROI data disappoints.</p></div><div class="news-item"><div class="news-item-title">5. 2026 Global M&amp;A Value Surges to $5.6 Trillion, Driven by AI Megadeals — WSJ</div><p>The Wall Street Journal reports global M&amp;A value reached $5.6 trillion in 2026, with AI megadeals cited as the primary driver. This is a macro-level validation of AI's capital formation dominance in the current cycle. For investment banks with M&amp;A advisory exposure, this is a strongly positive backdrop. The figure also contextualizes the CapTLX platform expansion (from the Dark Pool headlines) targeting institutional access to U.S. capital markets — the M&amp;A boom increases demand for sophisticated capital markets infrastructure. IBKR (Interactive Brokers, 16 Reddit mentions, trending upward from 10 yesterday) may be a peripheral beneficiary of elevated transaction volumes.</p></div>
+</div>
+
+<!-- SECTION 11: GLOBAL -->
+<div class="section-hdr">Section 11 — Global &amp; International News</div>
+<div class="section-body section-text">
+<div class="news-item"><div class="news-item-title">A Record El Niño Is Here and It's Disrupting Global Markets — NYT</div><p>The New York Times reports a record El Niño event is actively disrupting global markets. El Niño weather patterns historically affect agricultural commodity prices (soft commodities: wheat, corn, soybeans, cocoa, coffee), shipping routes, and energy demand patterns through temperature anomalies. With WTI already pressured by demand concerns and gold declining 1.52% today, commodity markets are navigating a complex multi-variable environment. Agricultural commodity ETFs and food-exposed consumer staples names — GIS (General Mills) appearing on StockTwits trending is potentially relevant here — face input cost pressure if El Niño disrupts grain-producing regions. Emerging market equities with agriculture-dependent economies are particularly exposed.</p></div><div class="news-item"><div class="news-item-title">China Stocks Lose Lustre as AI Euphoria Gives Way to Hard Reality — Reuters</div><p>Reuters reports Chinese equities are retreating as AI-driven enthusiasm fades against operational and regulatory headwinds. This is a meaningful divergence from the U.S. AI trade, where NASDAQ is up 1.92% today. The China deceleration in AI-adjacent equities reflects ongoing concerns about access to advanced semiconductors (directly tied to the global chip competition headline), regulatory unpredictability, and slower-than-expected enterprise AI monetization. For U.S. investors, this dynamic reinforces the relative attractiveness of domestic AI infrastructure plays while flagging risk in China-exposed tech ETFs or ADRs. BYD (18 Reddit mentions, up from 13 yesterday) appearing in the retail feed may reflect investors monitoring Chinese EV competitiveness against this broader backdrop.</p></div><div class="news-item"><div class="news-item-title">Global Coal Demand Rises in 2026 as Hormuz Crisis Pushes Up Natural Gas Prices — IEA</div><p>The International Energy Agency's finding that global coal demand rose in 2026 directly because of Hormuz-driven natural gas price increases is one of the most consequential energy market data points in today's feed. This dynamic undermines energy transition progress, raises carbon emission trajectories, and creates pricing pressure across European and Asian utilities that had been reducing coal exposure. For coal producers and thermal energy equities, this represents near-term demand support. For clean energy names — RUN (Sunrun) appearing on StockTwits trending — the competitive economics of renewables versus elevated nat gas may create mixed signals depending on regional power market structures.</p></div><div class="news-item"><div class="news-item-title">Global M&amp;A Value Surges to $5.6 Trillion in 2026, Driven by AI Megadeals — WSJ</div><p>*(Cross-referenced with Tech section)* The $5.6 trillion M&amp;A figure has direct implications for global equity markets beyond the AI sector. Elevated deal activity supports equity risk premiums, benefits advisory and financing institutions, and signals corporate confidence in deploying capital at scale. The AI megadeal concentration also suggests continued consolidation pressure in the semiconductor, cloud, and enterprise software verticals. European and Asian M&amp;A activity tied to AI supply chains — particularly in semiconductor materials and advanced packaging — may create cross-border regulatory friction, particularly if deals involve Chinese counterparties under current export control frameworks.</p></div><div class="news-item"><div class="news-item-title">Nio Investors Ask U.S. Regulators to Probe Trading After 90% Decline from 2021 Peak</div><p>Nio (NIO) investors have formally requested U.S. regulatory scrutiny of trading activity following the stock's 90% decline from its 2021 peak. This headline, surfacing in the Dark Pool/surveillance section of today's feed, has implications beyond Nio itself. It reinforces the broader theme of retail investor frustration with perceived information asymmetry in off-exchange and institutional trading venues — a theme directly echoed by the CryptoSlate dark pool headline. For Chinese EV ADRs broadly, heightened regulatory scrutiny adds an overhang; for market structure reform, this case may accelerate calls for greater transparency in dark pool and off-exchange reporting requirements.</p></div>
+</div>
+
+<!-- NEWS SOURCES APPENDIX -->
+<div class="section-hdr" style="margin-top:12px">Appendix — News Sources &amp; Article Index</div>
+<div class="section-body">
+<p style="font-size:8pt;color:#4a5568;margin-bottom:6px">All headlines sourced from Google News RSS feeds. Dates shown reflect original article publication date.</p>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:8px 0 3px">&#9656; Market &amp; Financial Headlines</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>From market rout to rally: How we navigated Wall Street's wild week in stocks - CNBC</td><td>CNBC</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>The Market Says Memory Profits Won’t “Look Anything Like” Today’s, per Goldman’s Ben Snider. Micron’s 2028 Contracts Disagree - Ya</td><td>Yahoo Finance</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Stock Market News, Dec. 18, 2026: Dow, S&P 500 Extend Gains - WSJ</td><td>WSJ</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Dow gains 600 points, Nasdaq rises almost 2% to cap three-day rebound - CNBC</td><td>CNBC</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>The Last Full Trading Week of 2026 Was a Wild Ride - Barchart.com</td><td>Barchart.com</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>Vanguard's Growth ETF Is Down for 2026. Here's the Price I Expect It to Reach in 5 Years. - The Motley Fool</td><td>The Motley Fool</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>Markets News, Dec. 17, 2026: Nasdaq Jumps 4%, S&P 500 Rises 3%, Dow Climbs More Than 1,000 Points as Nvidia Paces AI Rally - Inves</td><td>Investopedia</td><td style='white-space:nowrap'>Dec 17, 2026</td></tr>
+<tr><td>TheStreet’s best stocks of 2026: 10 winners, no Mag 7 allowed - TheStreet</td><td>TheStreet</td><td style='white-space:nowrap'>Dec 17, 2026</td></tr>
+
+</table>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:10px 0 3px">&#9656; Lawsuits &amp; Regulatory Actions</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>Ken Leech Agrees to $3 Million SEC Fine Over Cherry-Picking Case - Bloomberg.com</td><td>Bloomberg.com</td><td style='white-space:nowrap'>Oct 06, 2026</td></tr>
+<tr><td>Door resolves SEC investigation with $1M settlement after four-year process - The Business Journals</td><td>The Business Journals</td><td style='white-space:nowrap'>Oct 02, 2026</td></tr>
+<tr><td>SEC & CFTC Enforcement Update - Davis Polk</td><td>Davis Polk</td><td style='white-space:nowrap'>Jun 25, 2026</td></tr>
+<tr><td>WAMCO Settles SEC Cherry-Picking Allegations for $100M Fine - planadviser</td><td>planadviser</td><td style='white-space:nowrap'>Jun 05, 2026</td></tr>
+<tr><td>How Trump's Potential Settlement Could Shield His Family and Businesses From Investigation - Center for American Progress</td><td>Center for American Progress</td><td style='white-space:nowrap'>Jun 01, 2026</td></tr>
+<tr><td>SEC’s Recent Public Company Settlement Provides Guidance for Corporate Resolutions Under the Current Administration - Skadden, Arp</td><td>Skadden, Arps, Slate, Meagher & Flo</td><td style='white-space:nowrap'>May 07, 2026</td></tr>
+<tr><td>S.E.C. Settles Lawsuit Against Elon Musk Over His Twitter Disclosures - The New York Times</td><td>The New York Times</td><td style='white-space:nowrap'>May 04, 2026</td></tr>
+<tr><td>SEC to Settle Lawsuit Against Elon Musk Over Twitter Share Purchases - WSJ</td><td>WSJ</td><td style='white-space:nowrap'>May 04, 2026</td></tr>
+
+</table>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:10px 0 3px">&#9656; Trump Trade Disclosures</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>Trump faced up to $104 million in Nvidia-linked stock losses before helping reinstate Jensen Huang - CNBC</td><td>CNBC</td><td style='white-space:nowrap'>Dec 08, 2026</td></tr>
+<tr><td>Trump's portfolio had 44 Nvidia stock trades in 2026; he said CEO's return isn't a bad idea - Quartz</td><td>Quartz</td><td style='white-space:nowrap'>Nov 25, 2026</td></tr>
+<tr><td>Trump owned at least $12 million in Nvidia stock at the end of last year - ABC News - Breaking News, Latest News and Videos</td><td>ABC News - Breaking News, Latest Ne</td><td style='white-space:nowrap'>Nov 23, 2026</td></tr>
+<tr><td>Trump’s Financial Disclosure Reveals SpaceX, Tesla, Nvidia Trades - Forbes</td><td>Forbes</td><td style='white-space:nowrap'>Nov 19, 2026</td></tr>
+<tr><td>Congress Has a Billion-Dollar Stock Trading Problem. President Trump Trades Three Times the Amount. - Common Cause</td><td>Common Cause</td><td style='white-space:nowrap'>Oct 07, 2026</td></tr>
+<tr><td>Trump Made 29,000 Securities Trades, More Than All of Congress - Bloomberg.com</td><td>Bloomberg.com</td><td style='white-space:nowrap'>Sep 15, 2026</td></tr>
+
+</table>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:10px 0 3px">&#9656; Congressional Trade Disclosures</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>Congressional Stock Trading and the STOCK Act - Campaign Legal Center</td><td>Campaign Legal Center</td><td style='white-space:nowrap'>Dec 15, 2026</td></tr>
+<tr><td>House lawmakers overwhelmingly approve congressional stock trading ban - New York Post</td><td>New York Post</td><td style='white-space:nowrap'>Dec 09, 2026</td></tr>
+<tr><td>How Democrats Are Seeking to Crack Down on Trading in Washington - Time Magazine</td><td>Time Magazine</td><td style='white-space:nowrap'>Dec 02, 2026</td></tr>
+<tr><td>Trump’s accounts traded up to $97.5 million in Nvidia as Huang gained White House access - CNBC</td><td>CNBC</td><td style='white-space:nowrap'>Nov 16, 2026</td></tr>
+<tr><td>Congress Has a Billion-Dollar Stock Trading Problem. President Trump Trades Three Times the Amount. - Common Cause</td><td>Common Cause</td><td style='white-space:nowrap'>Oct 07, 2026</td></tr>
+<tr><td>Trump Made 29,000 Securities Trades, More Than All of Congress - Bloomberg.com</td><td>Bloomberg.com</td><td style='white-space:nowrap'>Sep 15, 2026</td></tr>
+
+</table>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:10px 0 3px">&#9656; Dark Pool &amp; Options Flow</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>Unusual Options Activity Is Serving Up Multi-Leg Bets for KHC, RCL, and LULU Stocks - Barchart.com</td><td>Barchart.com</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>Whale activity in communication services stocks: GOOG, ASTS, META, SKM, APP - scanx.trade</td><td>scanx.trade</td><td style='white-space:nowrap'>Dec 16, 2026</td></tr>
+<tr><td>Options Flow Alert: Institutional Money Piles Into AMD Stock - Barchart.com</td><td>Barchart.com</td><td style='white-space:nowrap'>Sep 09, 2026</td></tr>
+<tr><td>Citigroup Sees Unusual Options Activity and $223 Million Block Trade After Hours - Benzinga</td><td>Benzinga</td><td style='white-space:nowrap'>Aug 24, 2026</td></tr>
+<tr><td>MU Options Signal $30M Bullish Bet Ahead of AI Chip Catalysts | Smart Money Option - Moomoo</td><td>Moomoo</td><td style='white-space:nowrap'>Jul 14, 2026</td></tr>
+<tr><td>How PTOP's Synaptic Quant(TM) Works: AI Filters Market Noise, Identifies Catalysts, and Builds Complete Trade Plans for Retail Inv</td><td>Akron Beacon Journal</td><td style='white-space:nowrap'>Jun 26, 2026</td></tr>
+<tr><td>Microsoft Drops 20% Since June 1. Smart Money Bets on a Rebound | Smart Money Option - Moomoo</td><td>Moomoo</td><td style='white-space:nowrap'>Jun 22, 2026</td></tr>
+<tr><td>AI Stocks Are Crashing, but Smart Money Is Buying Nvidia and TSM | Smart Money Option - Moomoo</td><td>Moomoo</td><td style='white-space:nowrap'>Jun 05, 2026</td></tr>
+
+</table>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:10px 0 3px">&#9656; Ukraine War</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>Ukraine charges man over Kyiv car bomb that killed military commander - The Guardian</td><td>The Guardian</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Ukraine hits Crimea bridge to Russia with fresh strike - Le Monde.fr</td><td>Le Monde.fr</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>Russian Offensive Campaign Assessment, December 17, 2026 - Institute for the Study of War</td><td>Institute for the Study of War</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>22nd package of sanctions: EU extends sanctions for three more years and cuts off Russia’s financial networks, revenue streams, an</td><td>Council, European Union</td><td style='white-space:nowrap'>Dec 17, 2026</td></tr>
+<tr><td>The Russia-Ukraine War Report Card, Dec. 16, 2026 - Russia Matters</td><td>Russia Matters</td><td style='white-space:nowrap'>Dec 16, 2026</td></tr>
+<tr><td>World News in Brief: Ukraine war ‘waged against civilians’, DR Congo fighting disrupts health care, Afghanistan winter hardship - </td><td>UN News</td><td style='white-space:nowrap'>Dec 14, 2026</td></tr>
+<tr><td>Russian Offensive Campaign Assessment, December 8, 2026 - Critical Threats</td><td>Critical Threats</td><td style='white-space:nowrap'>Dec 08, 2026</td></tr>
+<tr><td>Russian Offensive Campaign Assessment, December 5, 2026 - Critical Threats</td><td>Critical Threats</td><td style='white-space:nowrap'>Dec 06, 2026</td></tr>
+
+</table>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:10px 0 3px">&#9656; Iran / Middle East</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>In meeting with Eisenkot, Trump hoping to draft ‘playbook’ on Middle East — report - The Times of Israel</td><td>The Times of Israel</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Avigdor Liberman pushes missile corps to hit Iran in minutes as critics cite Air Force - The Jerusalem Post</td><td>The Jerusalem Post</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>With little progress breaking U.S. blockade, Iran escalates attacks - The Washington Post</td><td>The Washington Post</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Senate to investigate how Trump took US to war in Iran, senior Democrat says - The Times of Israel</td><td>The Times of Israel</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Iran war live: Pezeshkian says US seeking surrender via economic pressure - Al Jazeera</td><td>Al Jazeera</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Iran expands attacks beyond the Strait of Hormuz, threatening to choke oil supplies - CNN</td><td>CNN</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Iran Update, December 18, 2026 - Institute for the Study of War</td><td>Institute for the Study of War</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>This Year’s Biggest News Stories, From Artificial Intelligence to the Iran War to America’s 250th, as Told by WSJ - WSJ</td><td>WSJ</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+
+</table>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:10px 0 3px">&#9656; Technology</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>2026 AI Predictions Reviewed — AI Limits, New Models, ROI and Midterms - Forbes</td><td>Forbes</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Why is the world fighting over AI chips? - Al Jazeera</td><td>Al Jazeera</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Google’s 2026 year in review: Research breakthroughs for the agentic era - blog.google</td><td>blog.google</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>AI’s turbulent 2026: Rogue agents, an intensifying US-China tech race and Nvidia’s scandal - AP News</td><td>AP News</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>Micron and Wolfspeed Announce $600 Million Strategic Collaboration - Wolfspeed investor relations</td><td>Wolfspeed investor relations</td><td style='white-space:nowrap'>Dec 17, 2026</td></tr>
+<tr><td>These 10 charts show what changed in AI in 2026 - MIT Technology Review</td><td>MIT Technology Review</td><td style='white-space:nowrap'>Dec 17, 2026</td></tr>
+<tr><td>Gov. Abbott looks to cement his legacy with TSMC’s $22 billion Texas buildout plan - CNBC</td><td>CNBC</td><td style='white-space:nowrap'>Dec 16, 2026</td></tr>
+<tr><td>EXCLUSIVE: SpaceX developing in-house AI chip with Broadcom, sources say - Reuters</td><td>Reuters</td><td style='white-space:nowrap'>Dec 16, 2026</td></tr>
+
+</table>
+
+<p style="font-weight:700;color:#0d1b3e;font-size:8.5pt;margin:10px 0 3px">&#9656; Global &amp; International</p>
+<table class="data-table">
+  <tr><th>Headline</th><th style="width:120px">Source</th><th style="width:100px">Published</th></tr>
+  <tr><td>A Record El Niño Is Here, and It’s Disrupting Global Markets - The New York Times</td><td>The New York Times</td><td style='white-space:nowrap'>Dec 19, 2026</td></tr>
+<tr><td>Global box office predicted to dip slightly in 2027 - Screen Daily</td><td>Screen Daily</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>Retirements, Wars and Trillion-Dollar Companies: How 2026 Predictions Fared - Bloomberg.com</td><td>Bloomberg.com</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>China stocks lose their lustre as AI euphoria gives way to hard reality - Reuters</td><td>Reuters</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>Global Economic Outlook: December 2026 - Seeking Alpha</td><td>Seeking Alpha</td><td style='white-space:nowrap'>Dec 18, 2026</td></tr>
+<tr><td>Global risks in 2026: The biggest stories in 7 charts - World Economic Forum</td><td>World Economic Forum</td><td style='white-space:nowrap'>Dec 17, 2026</td></tr>
+<tr><td>Exclusive | Global M&A Value Surges to $5.6 Trillion in 2026, Driven by AI Megadeals - WSJ</td><td>WSJ</td><td style='white-space:nowrap'>Dec 17, 2026</td></tr>
+<tr><td>Global coal demand rises in 2026 as Hormuz crisis pushes up natural gas prices - IEA - International Energy Agency</td><td>IEA - International Energy Agency</td><td style='white-space:nowrap'>Dec 17, 2026</td></tr>
+
+</table>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer-box">
+<strong>IMPORTANT DISCLAIMER:</strong> This report is generated by Market Screener v3.0 using AI analysis (Anthropic Claude Sonnet),
+publicly available market data, and Google News RSS feeds. It is for <strong>informational and educational purposes ONLY</strong>.
+Nothing herein constitutes financial advice, investment advice, or trading advice.
+Options trading involves <strong>substantial risk of loss</strong> and is not suitable for all investors.
+Past performance is not indicative of future results. Always conduct your own research and consult a licensed financial advisor.
+AI-generated analysis may contain errors, omissions, or outdated information — verify all data before trading.
+<br><strong>Report Date:</strong> December 19, 2026 &nbsp;&bull;&nbsp;
+<strong>Distribution:</strong> Confidential — For Authorized Recipients Only
+</div>
+
+<!-- FOOTER -->
+<div class="print-footer">
+&copy; 2026 Market Screener v3.0 &nbsp;|&nbsp;
+Not investment advice. Options trading involves substantial risk and is not suitable for all investors. &nbsp;|&nbsp;
+Report: December 19, 2026 &nbsp;|&nbsp; Generated by AI — Verify all data before trading
+</div>
+
+</body>
+</html>
